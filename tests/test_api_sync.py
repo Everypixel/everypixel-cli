@@ -7,6 +7,7 @@ from everypixel_cli.schemas import (
     ImageEditModel,
     ImageGenerateModel,
     ImageSize,
+    VideoEditModel,
     VideoGenerateModel,
     TTSCreateModel,
     TTSDesignModel,
@@ -40,6 +41,7 @@ def test_bundled_openapi_has_current_video_edit_contract():
         "seedance2-mini",
         "seedance2.5",
         "kling-3-omni",
+        "kling-4",
         "wan2.7",
         "aleph2",
         "gemini-omni-1.1-flash",
@@ -58,10 +60,10 @@ def test_bundled_openapi_has_current_video_edit_contract():
         "flux3",
         "seedance2",
         "seedance2.5",
-        "kling-2.6",
         "kling-3",
         "kling-3-turbo",
         "kling-3-omni",
+        "kling-4",
         "seedance2-mini",
         "wan2.7",
         "wan3.0",
@@ -79,6 +81,11 @@ def test_bundled_openapi_has_current_video_edit_contract():
     assert omni["duration"]["maximum"] == 15
     assert omni["reference_image_urls"]["maxItems"] == 6
     components = schema["components"]["schemas"]
+    assert "KlingV26VideoGenRequest" not in components
+    assert edit_schema["discriminator"]["mapping"]["kling-4"] == (
+        "#/components/schemas/KlingV4VideoEditRequest"
+    )
+    assert set(edit_schema["discriminator"]["mapping"]) == set(get_args(VideoEditModel))
     assert components["Grok15VideoResolutionEnum"]["enum"] == ["480p", "720p", "1080p"]
     assert (
         edit_schema["discriminator"]["mapping"]["gemini-omni-1.2-flash"]
@@ -91,6 +98,12 @@ def test_bundled_openapi_has_current_video_edit_contract():
     assert set(generate_schema["discriminator"]["mapping"]) == set(
         get_args(VideoGenerateModel)
     ) - {"grok", "grok15"}
+    assert components["KlingV4VideoAspectRatioEnum"]["enum"] == [
+        "16:9",
+        "9:16",
+        "1:1",
+        "21:9",
+    ]
     for model, component in {
         "minimax-h3": "MiniMaxH3VideoGenRequest",
         "minimax-h3-turbo": "MiniMaxH3VideoGenRequest",
@@ -98,6 +111,7 @@ def test_bundled_openapi_has_current_video_edit_contract():
         "flux3": "Flux3VideoGenRequest",
         "gemini-omni-1.2-flash": "OmniVideoGenRequest",
         "seedance2.5": "Seedance2VideoGenRequest",
+        "kling-4": "KlingV4VideoGenRequest",
     }.items():
         assert generate_schema["discriminator"]["mapping"][model] == (
             f"#/components/schemas/{component}"

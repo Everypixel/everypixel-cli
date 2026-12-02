@@ -394,7 +394,6 @@ def test_seedance_video_edit_rejects_unknown_fields():
 @pytest.mark.parametrize(
     ("model", "resolution", "generate_audio"),
     [
-        ("kling-2.6", "1080p", True),
         ("kling-3", "1080p", True),
         ("kling-3-turbo", "720p", False),
         ("kling-3-omni", "1080p", True),

@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.8.0] - 2026-12-02
+
+- Add Kling 4 video generation and editing.
+- Remove Kling 2.6 from video generation.
+
 ## [0.7.0] - 2026-11-25
 
 - Replace Z-Image with Krea 2 as the default image generation model.

@@ -869,6 +869,61 @@ def test_generic_run_video_edit_matches_specialized_payload(monkeypatch):
     assert generic_payload == specialized_payload
 
 
+@pytest.mark.parametrize(
+    "option,field,value",
+    [
+        ("--video", "video_url", "https://cdn.test/source.mp4"),
+        ("--task-id", "video_from_task_id", "11111111-2222-4333-8444-555555555555"),
+    ],
+)
+@respx.mock
+def test_kling4_video_edit_matches_generic_run(option, field, value, monkeypatch):
+    from everypixel_cli.openapi import bundled_schema
+
+    monkeypatch.setattr(cli, "load_schema", lambda *_: (bundled_schema(), "bundled"))
+    route = respx.post("https://api.test/v1/video_edit").mock(
+        side_effect=[pending_response(), pending_response()]
+    )
+    image = str(FIXTURES / "sample.png")
+    result = invoke(
+        [
+            "--no-wait",
+            "video",
+            "edit",
+            "edit",
+            "--model",
+            "kling-4",
+            option,
+            value,
+            "--image",
+            image,
+        ],
+        monkeypatch,
+    )
+    assert result.exit_code == 0, result.output
+    outgoing = json.loads(route.calls[0].request.content)
+    assert outgoing["reference_image_urls"][0].startswith("data:image/png;base64,")
+    body = {
+        "model": "kling-4",
+        "prompt": "edit",
+        "duration": 5,
+        "resolution": "720p",
+        field: value,
+        "reference_image_urls": outgoing["reference_image_urls"],
+    }
+    assert outgoing == body
+    inputs = [
+        part
+        for key, item in {**body, "reference_image_urls": [image]}.items()
+        for part in ("-i", f"{key}={json.dumps(item)}")
+    ]
+
+    result = invoke(["--no-wait", "run", "video_edit", *inputs], monkeypatch)
+
+    assert result.exit_code == 0, result.output
+    assert json.loads(route.calls[1].request.content) == body
+
+
 @respx.mock
 def test_generic_run_video_edit_waits_and_downloads(monkeypatch, make_temp_dir):
     target = make_temp_dir("generic-success")

@@ -247,6 +247,9 @@ Input options depend on the model:
   Use `--model seedance2`, `seedance2-mini`, or `seedance2.5` with `from-image` or
   `first-last`. Seedance 2.5 derives the aspect ratio from the first frame.
 - Grok Imagine 1.5 (`grok-imagine-1.5`) requires `--image` and supports 1080p.
+- Kling 4 (`kling-4`) supports text-to-video, `from-image`, and `first-last`.
+  For `video edit`, provide a source with `--video` or `--task-id` and repeat
+  `--image` to add optional reference images.
 - Aleph 2 accepts repeatable `--keyframe` JSON; inspect `video edit --help` for its fields.
 
 See the [API documentation](https://labs.everypixel.com/docs) for each model's

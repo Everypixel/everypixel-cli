@@ -667,10 +667,10 @@ VideoGenerateModel = Literal[
     "seedance2",
     "seedance2-mini",
     "seedance2.5",
-    "kling-2.6",
     "kling-3",
     "kling-3-turbo",
     "kling-3-omni",
+    "kling-4",
     "wan2.7",
     "wan3.0",
 ]
@@ -681,6 +681,7 @@ VideoEditModel = Literal[
     "seedance2-mini",
     "seedance2.5",
     "kling-3-omni",
+    "kling-4",
     "wan2.7",
     "aleph2",
     "flux3",
@@ -941,22 +942,6 @@ class Seedance2VideoGenRequest(Seedance2BaseVideoRequest):
         return self
 
 
-class KlingV26VideoGenRequest(_StrictVideoPayload):
-    prompt: str
-    model: Literal["kling-2.6"] = "kling-2.6"
-    duration: Literal[5, 10] = 5
-    resolution: Literal["720p", "1080p"] = "1080p"
-    aspect_ratio: CommonVideoAspectRatio = "16:9"
-    generate_audio: bool = True
-    callback_url: str | None = None
-
-    @model_validator(mode="after")
-    def validate_audio_resolution(self) -> "KlingV26VideoGenRequest":
-        if self.generate_audio and self.resolution != "1080p":
-            raise ValueError("kling-2.6 audio generation is supported only at 1080p")
-        return self
-
-
 class KlingV3VideoGenRequest(_StrictVideoPayload):
     prompt: str
     model: Literal["kling-3"] = "kling-3"
@@ -985,6 +970,25 @@ class KlingV3OmniVideoGenRequest(_StrictVideoPayload):
     aspect_ratio: CommonVideoAspectRatio = "16:9"
     generate_audio: bool = True
     callback_url: str | None = None
+
+
+class _KlingV4VideoRequest(_StrictVideoPayload):
+    model: Literal["kling-4"] = "kling-4"
+    prompt: str = Field(min_length=1, max_length=2500)
+    duration: int = Field(default=5, ge=3, le=30)
+    resolution: Literal["720p", "1080p", "4k"] = "720p"
+    callback_url: HttpUrl | None = None
+
+
+class KlingV4VideoGenRequest(_KlingV4VideoRequest):
+    aspect_ratio: Literal["16:9", "9:16", "1:1", "21:9"] = "16:9"
+    image_url: str | None = None
+    image_last_url: str | None = None
+
+    @model_validator(mode="after")
+    def validate_frames(self) -> "KlingV4VideoGenRequest":
+        validate_frame_inputs(self.image_url, self.image_last_url)
+        return self
 
 
 class Wan27VideoGenRequest(_StrictVideoPayload):
@@ -1129,6 +1133,7 @@ class VideoEditSourcePayload(_StrictVideoPayload):
             "wan2.7",
             "aleph2",
             "flux3",
+            "kling-4",
         }:
             raise ValueError("Either video_url or video_from_task_id must be provided")
         return self
@@ -1163,10 +1168,10 @@ VideoGenerateRequest = Annotated[
     | Grok15VideoGenRequest
     | OmniVideoGenRequest
     | Seedance2VideoGenRequest
-    | KlingV26VideoGenRequest
     | KlingV3VideoGenRequest
     | KlingV3TurboVideoGenRequest
     | KlingV3OmniVideoGenRequest
+    | KlingV4VideoGenRequest
     | Wan27VideoGenRequest
     | Wan30VideoGenRequest
     | Flux3VideoGenRequest,
@@ -1292,6 +1297,16 @@ class KlingV3OmniVideoEditPayload(VideoEditSourcePayload):
         return self
 
 
+class KlingV4VideoEditPayload(VideoEditSourcePayload, _KlingV4VideoRequest):
+    reference_image_urls: list[str] = Field(default_factory=list)
+
+    @field_validator("reference_image_urls")
+    @classmethod
+    def validate_reference_images(cls, values: list[str]) -> list[str]:
+        validate_reference_inputs(values, [])
+        return values
+
+
 class Wan27VideoEditPayload(VideoEditSourcePayload):
     """JSON request body for Wan 2.7 video editing."""
 
@@ -1370,6 +1385,7 @@ class Aleph2VideoEditPayload(VideoEditSourcePayload):
 VideoEditRequest = Annotated[
     VideoEditPayload
     | KlingV3OmniVideoEditPayload
+    | KlingV4VideoEditPayload
     | Wan27VideoEditPayload
     | Aleph2VideoEditPayload
     | Flux3VideoEditPayload

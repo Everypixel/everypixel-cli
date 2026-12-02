@@ -411,6 +411,9 @@ def test_tts_preserves_text_and_rejects_qwen_over_limit(
             ],
         ],
         ["video", "generate", "x", "--model", "veo-3.1"],
+        ["video", "generate", "x", "--model", "kling-2.6"],
+        ["video", "generate", "x", "--model", "kling-4", "--generate-audio"],
+        ["video", "edit", "x", "--model", "kling-4"],
         ["video", "edit", "x", "--model", "gemini-omni-1.2-flash"],
         [
             "video",
@@ -1740,6 +1743,47 @@ def test_video_first_last_payload(monkeypatch):
     assert body["aspect_ratio"] == "1:1"
     assert body["seed"] == 7
     assert body["callback_url"] == "https://hooks.test/callback"
+
+
+@pytest.mark.parametrize(
+    "command,frames,expected",
+    [
+        ("generate", [], {}),
+        (
+            "from-image",
+            ["--image", "https://img.test/first.png"],
+            {"image_url": "https://img.test/first.png"},
+        ),
+        (
+            "first-last",
+            [
+                "--image",
+                "https://img.test/first.png",
+                "--last-image",
+                "https://img.test/last.png",
+            ],
+            {
+                "image_url": "https://img.test/first.png",
+                "image_last_url": "https://img.test/last.png",
+            },
+        ),
+    ],
+)
+@respx.mock
+def test_kling4_video_generation_payload(command, frames, expected, monkeypatch):
+    route = mock_async_post("/v1/video_generate")
+    invoke_json(
+        ["video", command, "animate", "--model", "kling-4", *frames], monkeypatch
+    )
+
+    assert request_json(route) == {
+        "model": "kling-4",
+        "prompt": "animate",
+        "duration": 5,
+        "resolution": "720p",
+        "aspect_ratio": "16:9",
+        **expected,
+    }
 
 
 @respx.mock

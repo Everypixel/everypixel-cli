@@ -546,6 +546,32 @@ def _build_kling_video_edit_payload(inputs: _VideoEditInputs) -> dict[str, Any]:
     return _build_content_video_edit_payload(inputs, include_roles=False)
 
 
+def _build_kling4_video_edit_payload(inputs: _VideoEditInputs) -> dict[str, Any]:
+    _reject_video_edit_options(
+        inputs.model,
+        {
+            "audio": inputs.audio,
+            "aspect_ratio": inputs.aspect_ratio,
+            "seed": inputs.seed,
+            "generate_audio": inputs.generate_audio,
+            "keyframe": inputs.keyframes,
+            "public_figure_threshold": inputs.public_figure_threshold,
+        },
+    )
+    return _validated_video_edit_payload(
+        {
+            "prompt": inputs.prompt,
+            "model": inputs.model,
+            "video_url": media_value(inputs.video) if inputs.video else None,
+            "video_from_task_id": inputs.task_id,
+            "reference_image_urls": [media_value(image) for image in inputs.images],
+            "duration": inputs.duration,
+            "resolution": inputs.resolution,
+            "callback_url": inputs.callback_url,
+        }
+    )
+
+
 def _build_wan_video_edit_payload(inputs: _VideoEditInputs) -> dict[str, Any]:
     _reject_video_edit_options(
         inputs.model,
@@ -670,6 +696,7 @@ _VIDEO_EDIT_BUILDERS: dict[str, Callable[[_VideoEditInputs], dict[str, Any]]] = 
     "seedance2-mini": _build_seedance_video_edit_payload,
     "seedance2.5": _build_seedance_video_edit_payload,
     "kling-3-omni": _build_kling_video_edit_payload,
+    "kling-4": _build_kling4_video_edit_payload,
     "wan2.7": _build_wan_video_edit_payload,
     "aleph2": _build_aleph_video_edit_payload,
     "flux3": _build_flux3_video_edit_payload,

@@ -3204,62 +3204,6 @@
         "title": "KlingContentVideo",
         "type": "object"
       },
-      "KlingV26VideoGenRequest": {
-        "properties": {
-          "aspect_ratio": {
-            "$ref": "#/components/schemas/VideoAspectRatioEnum",
-            "default": "16:9"
-          },
-          "callback_url": {
-            "anyOf": [
-              {
-                "format": "uri",
-                "maxLength": 2083,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Callback Url"
-          },
-          "duration": {
-            "default": 5,
-            "description": "Video duration in seconds (5 or 10)",
-            "enum": [
-              5,
-              10
-            ],
-            "title": "Duration",
-            "type": "integer"
-          },
-          "generate_audio": {
-            "default": true,
-            "title": "Generate Audio",
-            "type": "boolean"
-          },
-          "model": {
-            "const": "kling-2.6",
-            "default": "kling-2.6",
-            "title": "Model",
-            "type": "string"
-          },
-          "prompt": {
-            "title": "Prompt",
-            "type": "string"
-          },
-          "resolution": {
-            "$ref": "#/components/schemas/KlingVideoResolutionEnum",
-            "default": "1080p"
-          }
-        },
-        "required": [
-          "prompt"
-        ],
-        "title": "KlingV26VideoGenRequest",
-        "type": "object"
-      },
       "KlingV3OmniVideoEditRequest": {
         "properties": {
           "aspect_ratio": {
@@ -3403,6 +3347,7 @@
             "type": "string"
           },
           "prompt": {
+            "maxLength": 2500,
             "title": "Prompt",
             "type": "string"
           },
@@ -3458,6 +3403,7 @@
             "type": "string"
           },
           "prompt": {
+            "maxLength": 2500,
             "title": "Prompt",
             "type": "string"
           },
@@ -3512,6 +3458,7 @@
             "type": "string"
           },
           "prompt": {
+            "maxLength": 2500,
             "title": "Prompt",
             "type": "string"
           },
@@ -3524,6 +3471,164 @@
           "prompt"
         ],
         "title": "KlingV3VideoGenRequest",
+        "type": "object"
+      },
+      "KlingV4VideoAspectRatioEnum": {
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "21:9"
+        ],
+        "title": "KlingV4VideoAspectRatioEnum",
+        "type": "string"
+      },
+      "KlingV4VideoEditRequest": {
+        "properties": {
+          "callback_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callback Url"
+          },
+          "duration": {
+            "default": 5,
+            "maximum": 30.0,
+            "minimum": 3.0,
+            "title": "Duration",
+            "type": "integer"
+          },
+          "model": {
+            "const": "kling-4",
+            "default": "kling-4",
+            "title": "Model",
+            "type": "string"
+          },
+          "prompt": {
+            "maxLength": 2500,
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          },
+          "reference_image_urls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reference Image Urls",
+            "type": "array"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/VideoResolution720To4KEnum",
+            "default": "720p"
+          },
+          "video_from_task_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video From Task Id"
+          },
+          "video_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Url"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "title": "KlingV4VideoEditRequest",
+        "type": "object"
+      },
+      "KlingV4VideoGenRequest": {
+        "properties": {
+          "aspect_ratio": {
+            "$ref": "#/components/schemas/KlingV4VideoAspectRatioEnum",
+            "default": "16:9"
+          },
+          "callback_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callback Url"
+          },
+          "duration": {
+            "default": 5,
+            "maximum": 30.0,
+            "minimum": 3.0,
+            "title": "Duration",
+            "type": "integer"
+          },
+          "image_last_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Last Url"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
+          "model": {
+            "const": "kling-4",
+            "default": "kling-4",
+            "title": "Model",
+            "type": "string"
+          },
+          "prompt": {
+            "maxLength": 2500,
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/VideoResolution720To4KEnum",
+            "default": "720p"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "title": "KlingV4VideoGenRequest",
         "type": "object"
       },
       "KlingVideoResolutionEnum": {
@@ -8813,6 +8918,7 @@
                     "gemini-omni-1.1-flash": "#/components/schemas/OmniVideoEditRequest",
                     "gemini-omni-1.2-flash": "#/components/schemas/OmniVideoEditRequest",
                     "kling-3-omni": "#/components/schemas/KlingV3OmniVideoEditRequest",
+                    "kling-4": "#/components/schemas/KlingV4VideoEditRequest",
                     "seedance2": "#/components/schemas/Seedance2VideoEditRequest",
                     "seedance2-mini": "#/components/schemas/Seedance2VideoEditRequest",
                     "seedance2.5": "#/components/schemas/Seedance2VideoEditRequest",
@@ -8826,6 +8932,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/KlingV3OmniVideoEditRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/KlingV4VideoEditRequest"
                   },
                   {
                     "$ref": "#/components/schemas/Wan27VideoEditRequest"
@@ -8910,10 +9019,10 @@
                     "gemini-omni-1.2-flash": "#/components/schemas/OmniVideoGenRequest",
                     "grok-imagine": "#/components/schemas/GrokVideoGenRequest",
                     "grok-imagine-1.5": "#/components/schemas/Grok15VideoGenRequest",
-                    "kling-2.6": "#/components/schemas/KlingV26VideoGenRequest",
                     "kling-3": "#/components/schemas/KlingV3VideoGenRequest",
                     "kling-3-omni": "#/components/schemas/KlingV3OmniVideoGenRequest",
                     "kling-3-turbo": "#/components/schemas/KlingV3TurboVideoGenRequest",
+                    "kling-4": "#/components/schemas/KlingV4VideoGenRequest",
                     "ltx23": "#/components/schemas/LTX23VideoGenRequest",
                     "minimax-h3": "#/components/schemas/MiniMaxH3VideoGenRequest",
                     "minimax-h3-turbo": "#/components/schemas/MiniMaxH3VideoGenRequest",
@@ -8948,9 +9057,6 @@
                     "$ref": "#/components/schemas/Seedance2VideoGenRequest"
                   },
                   {
-                    "$ref": "#/components/schemas/KlingV26VideoGenRequest"
-                  },
-                  {
                     "$ref": "#/components/schemas/KlingV3VideoGenRequest"
                   },
                   {
@@ -8958,6 +9064,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/KlingV3OmniVideoGenRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/KlingV4VideoGenRequest"
                   },
                   {
                     "$ref": "#/components/schemas/Wan27VideoGenRequest"

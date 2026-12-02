@@ -139,6 +139,8 @@ def test_mcp_server_exposes_application_use_cases_with_generated_schemas() -> No
         "minimax-h3"
         in tools["video_generate"].input_schema["properties"]["model"]["enum"]
     )
+    for name in ("video_generate", "video_edit"):
+        assert "kling-4" in tools[name].input_schema["properties"]["model"]["enum"]
     assert (
         "4k" in tools["video_upscale"].input_schema["properties"]["resolution"]["enum"]
     )
