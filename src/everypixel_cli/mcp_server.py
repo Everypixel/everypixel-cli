@@ -49,6 +49,7 @@ from .schemas import (
     ImageQuality,
     ImageResolution,
     Seedream55Resolution,
+    NanoBanana3Resolution,
     ImageSize,
     ImageStyle,
     LipsyncImageModel,
@@ -181,7 +182,9 @@ class ImageGenerateInput(MCPToolInput):
     image: str | None = None
     lora_url: str | None = None
     controls: RecraftControls | None = None
-    resolution: Literal[ImageResolution, Seedream55Resolution] | None = None
+    resolution: (
+        Literal[ImageResolution, Seedream55Resolution, NanoBanana3Resolution] | None
+    ) = None
     quality: ImageQuality | None = None
     complexity: Literal["low", "medium", "high"] | None = None
     output_format: Literal["png", "jpeg", "webp", "gif", "svg"] | None = None
@@ -198,7 +201,9 @@ class ImageEditInput(MCPToolInput):
     images: ImageEditMedia
     model: ImageEditModel = "flux2"
     image_size: ImageSize | None = None
-    resolution: Literal[ImageResolution, Seedream55Resolution] | None = None
+    resolution: (
+        Literal[ImageResolution, Seedream55Resolution, NanoBanana3Resolution] | None
+    ) = None
     quality: ImageQuality | None = None
     complexity: Literal["low", "medium", "high"] | None = None
     output_format: Literal["png", "jpeg", "webp", "gif"] | None = None
@@ -241,7 +246,7 @@ class ImageColorsInput(MCPToolInput):
 
 
 class VideoGenerateInput(MCPToolInput):
-    prompt: str
+    prompt: str | None = None
     model: VideoGenerateModel = "ltx23"
     duration: VideoGenerateDuration | None = None
     resolution: VideoGenerateResolution | None = None

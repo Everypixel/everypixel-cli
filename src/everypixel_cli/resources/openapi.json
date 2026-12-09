@@ -2389,6 +2389,127 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HappyWanAspectRatioEnum": {
+        "enum": [
+          "adaptive",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16"
+        ],
+        "title": "HappyWanAspectRatioEnum",
+        "type": "string"
+      },
+      "HappyWanVideoGenRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "aspect_ratio": {
+            "$ref": "#/components/schemas/HappyWanAspectRatioEnum",
+            "default": "adaptive"
+          },
+          "callback_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callback Url"
+          },
+          "duration": {
+            "default": 5,
+            "maximum": 45.0,
+            "minimum": 2.0,
+            "title": "Duration",
+            "type": "integer"
+          },
+          "generate_audio": {
+            "default": true,
+            "title": "Generate Audio",
+            "type": "boolean"
+          },
+          "image_last_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Last Url"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
+          "model": {
+            "const": "happywan",
+            "title": "Model",
+            "type": "string"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "maxLength": 25000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt"
+          },
+          "reference_audio_urls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Reference Audio Urls",
+            "type": "array"
+          },
+          "reference_image_urls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Reference Image Urls",
+            "type": "array"
+          },
+          "reference_video_urls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Reference Video Urls",
+            "type": "array"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/Wan30VideoResolutionEnum",
+            "default": "1080p"
+          }
+        },
+        "required": [
+          "model"
+        ],
+        "title": "HappyWanVideoGenRequest",
+        "type": "object"
+      },
       "HealthReport": {
         "properties": {
           "message": {
@@ -2763,7 +2884,8 @@
           },
           "resolution": {
             "$ref": "#/components/schemas/VideoResolutionEnum",
-            "default": "480p"
+            "default": "480p",
+            "description": "MiniMax H3 Turbo uses the 720p preset with its native 768-based canvas."
           },
           "seed": {
             "default": -1,
@@ -3011,6 +3133,17 @@
             ],
             "description": "Estimated request cost in USD, including free quota",
             "title": "Estimated Cost"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
           },
           "queue": {
             "anyOf": [
@@ -3809,7 +3942,8 @@
       "LipsyncModelEnum": {
         "enum": [
           "inftalk",
-          "ltx23"
+          "ltx23",
+          "minimax-h3-turbo"
         ],
         "title": "LipsyncModelEnum",
         "type": "string"
@@ -4078,6 +4212,124 @@
         ],
         "title": "MiniMaxH3VideoGenRequest",
         "type": "object"
+      },
+      "NanoBanana3ImageEditRequest": {
+        "properties": {
+          "callback_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callback Url"
+          },
+          "image_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageSizeEnum"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image_urls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 14,
+            "minItems": 1,
+            "title": "Image Urls",
+            "type": "array"
+          },
+          "model": {
+            "const": "gemini-nano-banana-3",
+            "default": "gemini-nano-banana-3",
+            "title": "Model",
+            "type": "string"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/NanoBanana3Resolution",
+            "default": "1k"
+          },
+          "seed": {
+            "default": -1,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "prompt",
+          "image_urls"
+        ],
+        "title": "NanoBanana3ImageEditRequest",
+        "type": "object"
+      },
+      "NanoBanana3ImageGenerateRequest": {
+        "properties": {
+          "callback_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callback Url"
+          },
+          "image_size": {
+            "$ref": "#/components/schemas/ImageSizeEnum",
+            "default": "square"
+          },
+          "model": {
+            "const": "gemini-nano-banana-3",
+            "default": "gemini-nano-banana-3",
+            "title": "Model",
+            "type": "string"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/NanoBanana3Resolution",
+            "default": "1k"
+          },
+          "seed": {
+            "default": -1,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "title": "NanoBanana3ImageGenerateRequest",
+        "type": "object"
+      },
+      "NanoBanana3Resolution": {
+        "enum": [
+          "1k",
+          "2k",
+          "4k",
+          "8k"
+        ],
+        "title": "NanoBanana3Resolution",
+        "type": "string"
       },
       "OmniVideoAspectRatioEnum": {
         "enum": [
@@ -7101,6 +7353,7 @@
                     "gemini-3.1-flash": "#/components/schemas/GeminiImageEditRequest",
                     "gemini-3.1-flash-lite": "#/components/schemas/GeminiFlashLiteImageEditRequest",
                     "gemini-nano-banana-2.1": "#/components/schemas/GeminiImageEditRequest",
+                    "gemini-nano-banana-3": "#/components/schemas/NanoBanana3ImageEditRequest",
                     "gpt-image-2": "#/components/schemas/GPTImage2EditRequest",
                     "gpt-image-2.5-sunburst": "#/components/schemas/GPTImage25EditRequest",
                     "gpt-image-2.6-sunburst": "#/components/schemas/GPTImage26EditRequest",
@@ -7138,6 +7391,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/SeedreamImageEditRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/NanoBanana3ImageEditRequest"
                   },
                   {
                     "$ref": "#/components/schemas/Seedream5ImageEditRequest"
@@ -7355,6 +7611,7 @@
                     "gemini-3.1-flash": "#/components/schemas/GeminiImageGenerateRequest",
                     "gemini-3.1-flash-lite": "#/components/schemas/GeminiFlashLiteImageGenerateRequest",
                     "gemini-nano-banana-2.1": "#/components/schemas/GeminiImageGenerateRequest",
+                    "gemini-nano-banana-3": "#/components/schemas/NanoBanana3ImageGenerateRequest",
                     "gpt-image-2": "#/components/schemas/GPTImage2GenerateRequest",
                     "gpt-image-2.5-sunburst": "#/components/schemas/GPTImage25GenerateRequest",
                     "gpt-image-2.6-sunburst": "#/components/schemas/GPTImage26GenerateRequest",
@@ -7391,6 +7648,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/GeminiFlashLiteImageGenerateRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/NanoBanana3ImageGenerateRequest"
                   },
                   {
                     "$ref": "#/components/schemas/SeedreamImageGenerateRequest"
@@ -9019,6 +9279,7 @@
                     "gemini-omni-1.2-flash": "#/components/schemas/OmniVideoGenRequest",
                     "grok-imagine": "#/components/schemas/GrokVideoGenRequest",
                     "grok-imagine-1.5": "#/components/schemas/Grok15VideoGenRequest",
+                    "happywan": "#/components/schemas/HappyWanVideoGenRequest",
                     "kling-3": "#/components/schemas/KlingV3VideoGenRequest",
                     "kling-3-omni": "#/components/schemas/KlingV3OmniVideoGenRequest",
                     "kling-3-turbo": "#/components/schemas/KlingV3TurboVideoGenRequest",
@@ -9073,6 +9334,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/Wan30VideoGenRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/HappyWanVideoGenRequest"
                   }
                 ],
                 "title": "Data"

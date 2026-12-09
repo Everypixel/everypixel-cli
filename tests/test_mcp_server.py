@@ -123,7 +123,11 @@ def test_mcp_server_exposes_application_use_cases_with_generated_schemas() -> No
     ]
     for name in ("image_generate", "image_edit"):
         resolution = tools[name].input_schema["properties"]["resolution"]["anyOf"][0]
-        assert "1.5k" in resolution["enum"]
+        assert {"1.5k", "8k"} <= set(resolution["enum"])
+        assert (
+            "gemini-nano-banana-3"
+            in tools[name].input_schema["properties"]["model"]["enum"]
+        )
     assert (
         "seedream-5.5"
         in tools["image_edit"].input_schema["properties"]["model"]["enum"]
@@ -133,7 +137,15 @@ def test_mcp_server_exposes_application_use_cases_with_generated_schemas() -> No
         "duration"
     ]["anyOf"][0]
     assert video_duration_schema["minimum"] == 1
-    assert video_duration_schema["maximum"] == 30
+    assert video_duration_schema["maximum"] == 45
+    assert (
+        "happywan"
+        in tools["video_generate"].input_schema["properties"]["model"]["enum"]
+    )
+    assert (
+        "minimax-h3-turbo"
+        in tools["lipsync_image"].input_schema["properties"]["model"]["enum"]
+    )
     assert tools["image_edit"].input_schema["properties"]["images"]["maxItems"] == 16
     assert (
         "minimax-h3"

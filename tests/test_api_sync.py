@@ -67,6 +67,7 @@ def test_bundled_openapi_has_current_video_edit_contract():
         "seedance2-mini",
         "wan2.7",
         "wan3.0",
+        "happywan",
         "gemini-omni-1.1-flash",
         "gemini-omni-1.2-flash",
     }
@@ -108,6 +109,7 @@ def test_bundled_openapi_has_current_video_edit_contract():
         "minimax-h3": "MiniMaxH3VideoGenRequest",
         "minimax-h3-turbo": "MiniMaxH3VideoGenRequest",
         "wan3.0": "Wan30VideoGenRequest",
+        "happywan": "HappyWanVideoGenRequest",
         "flux3": "Flux3VideoGenRequest",
         "gemini-omni-1.2-flash": "OmniVideoGenRequest",
         "seedance2.5": "Seedance2VideoGenRequest",
@@ -147,6 +149,13 @@ def test_bundled_openapi_has_current_video_edit_contract():
         assert (
             minimax["properties"][f"reference_{media_type}_urls"]["maxItems"] == limit
         )
+    happywan = components["HappyWanVideoGenRequest"]
+    assert happywan["required"] == ["model"]
+    assert happywan["properties"]["duration"]["maximum"] == 45
+    for media_type, limit in (("image", 50), ("video", 10), ("audio", 10)):
+        assert (
+            happywan["properties"][f"reference_{media_type}_urls"]["maxItems"] == limit
+        )
 
 
 def test_bundled_openapi_has_current_image_enums_and_quality_ugc():
@@ -168,6 +177,12 @@ def test_bundled_openapi_has_current_image_enums_and_quality_ugc():
         body = endpoint["requestBody"]["content"]["application/json"]["schema"]
         mapping = body["discriminator"]["mapping"]
         assert set(mapping) == set(get_args(model_type)) - {"grok"}
+        banana = f"NanoBanana3Image{operation.title()}Request"
+        assert mapping["gemini-nano-banana-3"] == f"#/components/schemas/{banana}"
+        assert components[banana]["properties"]["resolution"] == {
+            "$ref": "#/components/schemas/NanoBanana3Resolution",
+            "default": "1k",
+        }
         seedream = f"Seedream55Image{operation.title()}Request"
         assert mapping["seedream-5.5"] == f"#/components/schemas/{seedream}"
         assert components[seedream]["properties"]["resolution"] == {
@@ -192,6 +207,7 @@ def test_bundled_openapi_has_current_image_enums_and_quality_ugc():
             else ["png", "jpeg", "webp", "gif"]
         )
     assert components["ImageSizeEnum"]["enum"] == list(get_args(ImageSize))
+    assert components["NanoBanana3Resolution"]["enum"] == ["1k", "2k", "4k", "8k"]
     krea = components["Krea2ImageGenerateRequest"]["properties"]
     assert krea["style"]["const"] == "portrait"
     assert krea["quality"]["enum"] == ["low", "medium"]
@@ -419,6 +435,11 @@ def test_bundled_heygen_contract():
         "inftalk",
         "heygen-speed",
         "heygen-precision",
+    ]
+    assert components["LipsyncModelEnum"]["enum"] == [
+        "inftalk",
+        "ltx23",
+        "minimax-h3-turbo",
     ]
     avatar = components["HeyGenImageLipsyncRequest"]
     assert avatar["properties"]["model"]["const"] == "heygen-avatar-4"

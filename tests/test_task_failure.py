@@ -165,7 +165,11 @@ def test_async_command_wait_reports_charged_moderation_failure(
     respx.get("https://api.test/v1/status").mock(
         return_value=httpx.Response(
             200,
-            json={**failed_payload("Content is moderated"), "billed_cost": billed_cost},
+            json={
+                **failed_payload("content_moderated"),
+                "message": "Content is moderated",
+                "billed_cost": billed_cost,
+            },
         )
     )
 
@@ -176,6 +180,7 @@ def test_async_command_wait_reports_charged_moderation_failure(
 
     error = assert_task_failure_json(result)["error"]
     assert error["message"] == "Content is moderated"
+    assert error["details"]["api_error_code"] == "content_moderated"
     assert error["details"]["billed_cost"] == billed_cost
 
 

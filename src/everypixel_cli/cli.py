@@ -957,18 +957,25 @@ def video_generate(
     ctx: typer.Context,
     prompt: Annotated[
         Optional[str],
-        typer.Argument(help="Generation prompt; omit for draft finalization."),
+        typer.Argument(help="Optional for draft finalization and HappyWan with media."),
     ] = None,
     model: str = "ltx23",
     duration: Optional[int] = None,
     resolution: Optional[str] = None,
     aspect_ratio: Annotated[Optional[str], typer.Option("--aspect-ratio")] = None,
+    image: Annotated[
+        Optional[str], typer.Option("--image", help="First frame URL or local path.")
+    ] = None,
+    last_image: Annotated[
+        Optional[str],
+        typer.Option("--last-image", help="Last frame URL or local path."),
+    ] = None,
     reference_image: Annotated[
         list[str],
         typer.Option(
             "--reference-image",
             help=(
-                "MiniMax, Wan, Omni or Seedance reference image URL/path. "
+                "MiniMax, Wan, HappyWan, Omni or Seedance reference image URL/path. "
                 "Can be repeated."
             ),
         ),
@@ -977,14 +984,14 @@ def video_generate(
         list[str],
         typer.Option(
             "--reference-video",
-            help="MiniMax or Wan reference video URL or local path. Can be repeated.",
+            help="MiniMax, Wan or HappyWan reference video URL/path. Can be repeated.",
         ),
     ] = [],
     reference_audio: Annotated[
         list[str],
         typer.Option(
             "--reference-audio",
-            help="MiniMax reference audio URL or local path. Can be repeated.",
+            help="MiniMax or HappyWan reference audio URL/path. Can be repeated.",
         ),
     ] = [],
     seed: Optional[int] = None,
@@ -1000,7 +1007,7 @@ def video_generate(
     output_json: OutputJsonOption = False,
     jq_expr: JqOption = None,
 ) -> None:
-    """Start text-to-video generation."""
+    """Generate video from a prompt, frames, or references."""
 
     runtime = apply_common_options(
         ctx,
@@ -1020,6 +1027,8 @@ def video_generate(
             duration=duration,
             resolution=resolution,
             aspect_ratio=aspect_ratio,
+            image=image,
+            last_image=last_image,
             reference_images=reference_image,
             reference_videos=reference_video,
             reference_audios=reference_audio,
@@ -1122,8 +1131,8 @@ def video_edit(
 @video_app.command("from-image")
 def video_from_image(
     ctx: typer.Context,
-    prompt: str,
     image: Annotated[str, typer.Option("--image")],
+    prompt: Annotated[Optional[str], typer.Argument()] = None,
     model: str = "ltx23",
     duration: Optional[int] = None,
     resolution: Optional[str] = None,
@@ -1173,9 +1182,9 @@ def video_from_image(
 @video_app.command("first-last")
 def video_first_last(
     ctx: typer.Context,
-    prompt: str,
     image: Annotated[str, typer.Option("--image")],
     last_image: Annotated[str, typer.Option("--last-image")],
+    prompt: Annotated[Optional[str], typer.Argument()] = None,
     model: str = "ltx23",
     duration: Optional[int] = None,
     resolution: Optional[str] = None,

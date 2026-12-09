@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.9.0] - 2026-12-09
+
+- Add Nano Banana 3 image generation and editing up to 8K.
+- Add HappyWan video generation from text, frames, or multimodal references.
+- Add MiniMax H3 Turbo image lip sync at 720p.
+
 ## [0.8.0] - 2026-12-02
 
 - Add Kling 4 video generation and editing.

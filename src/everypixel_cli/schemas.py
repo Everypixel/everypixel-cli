@@ -37,6 +37,7 @@ ImageSize = Literal[
 ImageStyle = Literal["portrait", "transparent"]
 ImageResolution = Literal["1k", "2k", "3k", "4k"]
 Seedream55Resolution = Literal["1k", "1.5k", "2k"]
+NanoBanana3Resolution = Literal["1k", "2k", "4k", "8k"]
 IMAGE_5_4_SIZES = frozenset({"portrait_5_4", "landscape_5_4"})
 ImageQuality = Literal["low", "medium", "high", "xhigh", "max"]
 DEFAULT_KREA2_QUALITY: Literal["low"] = "low"
@@ -56,6 +57,7 @@ RasterImageGenerateModel = Literal[
     "grok-imagine-2-low",
     "gemini-3.1-flash",
     "gemini-nano-banana-2.1",
+    "gemini-nano-banana-3",
     "gemini-3.1-flash-lite",
     "gemini-3-pro",
     "seedream-5-pro",
@@ -76,6 +78,7 @@ ImageEditModel = Literal[
     "grok-imagine-2-low",
     "gemini-3.1-flash",
     "gemini-nano-banana-2.1",
+    "gemini-nano-banana-3",
     "gemini-3.1-flash-lite",
     "gemini-3-pro",
     "seedream-5-pro",
@@ -323,6 +326,17 @@ class GeminiImageEditPayload(_ImageEditRequest):
     image_urls: list[str] = Field(min_length=1, max_length=14)
 
 
+class NanoBanana3ImageGeneratePayload(_TextOnlyImageGenerateRequest):
+    model: Literal["gemini-nano-banana-3"] = "gemini-nano-banana-3"
+    resolution: NanoBanana3Resolution = "1k"
+
+
+class NanoBanana3ImageEditPayload(_ImageEditRequest):
+    model: Literal["gemini-nano-banana-3"] = "gemini-nano-banana-3"
+    resolution: NanoBanana3Resolution = "1k"
+    image_urls: list[str] = Field(min_length=1, max_length=14)
+
+
 class GeminiFlashLiteImageGeneratePayload(_ImageGenerateRequest):
     model: Literal["gemini-3.1-flash-lite"] = "gemini-3.1-flash-lite"
     resolution: Literal["1k"] = "1k"
@@ -503,6 +517,7 @@ ImageGeneratePayload = Annotated[
     | Flux3ImageGeneratePayload
     | GrokImageGeneratePayload
     | GeminiImageGeneratePayload
+    | NanoBanana3ImageGeneratePayload
     | GeminiFlashLiteImageGeneratePayload
     | SeedreamImageGeneratePayload
     | Seedream5ImageGeneratePayload
@@ -522,6 +537,7 @@ ImageEditPayload = Annotated[
     | Flux3ImageEditPayload
     | GrokImageEditPayload
     | GeminiImageEditPayload
+    | NanoBanana3ImageEditPayload
     | GeminiFlashLiteImageEditPayload
     | SeedreamImageEditPayload
     | Seedream5ImageEditPayload
@@ -673,6 +689,7 @@ VideoGenerateModel = Literal[
     "kling-4",
     "wan2.7",
     "wan3.0",
+    "happywan",
 ]
 VideoEditModel = Literal[
     "gemini-omni-1.1-flash",
@@ -702,7 +719,7 @@ VideoGenerateAspectRatio = Literal[
 ]
 Flux3VideoAspectRatio = Literal["21:9", "2:1", "16:9", "4:3", "1:1", "3:4", "9:16"]
 VideoEditAspectRatio = Literal[Aleph2AspectRatio, Flux3VideoAspectRatio]
-VideoGenerateDuration = Annotated[int, Field(ge=1, le=30)]
+VideoGenerateDuration = Annotated[int, Field(ge=1, le=45)]
 VideoEditDuration = Annotated[int, Field(ge=2, le=30)]
 PublicFigureThreshold = Literal["auto", "low"]
 
@@ -769,6 +786,11 @@ class LTX23VideoGenRequest(_StrictVideoPayload):
     image_last_url: str | None = None
     seed: int = -1
     callback_url: str | None = None
+
+    @model_validator(mode="after")
+    def validate_frames(self) -> "LTX23VideoGenRequest":
+        validate_frame_inputs(self.image_url, self.image_last_url)
+        return self
 
 
 class GrokVideoGenRequest(_StrictVideoPayload):
@@ -1097,6 +1119,46 @@ class Wan30VideoGenRequest(_StrictVideoPayload):
         return self
 
 
+class HappyWanVideoGenRequest(_StrictVideoPayload):
+    model: Literal["happywan"]
+    prompt: str | None = Field(default=None, min_length=1, max_length=25_000)
+    duration: int = Field(default=5, strict=True, ge=2, le=45)
+    resolution: Literal["480p", "720p", "1080p"] = "1080p"
+    aspect_ratio: Literal["adaptive", "21:9", Wan27VideoAspectRatio] = "adaptive"
+    image_url: str | None = None
+    image_last_url: str | None = None
+    reference_image_urls: list[str] = Field(default_factory=list, max_length=50)
+    reference_video_urls: list[str] = Field(default_factory=list, max_length=10)
+    reference_audio_urls: list[str] = Field(default_factory=list, max_length=10)
+    generate_audio: bool = True
+    callback_url: HttpUrl | None = None
+
+    @model_validator(mode="after")
+    def validate_media(self) -> "HappyWanVideoGenRequest":
+        frames = self.image_url or self.image_last_url
+        references = (
+            self.reference_image_urls
+            or self.reference_video_urls
+            or self.reference_audio_urls
+        )
+        if frames and references:
+            raise ValueError("HappyWan frame inputs cannot be combined with references")
+        if self.prompt is not None and not self.prompt.strip():
+            raise ValueError("prompt must not be blank")
+        if self.prompt is None and not (frames or references):
+            raise ValueError("HappyWan requires a prompt or media")
+        validate_frame_inputs(self.image_url, None)
+        validate_frame_inputs(self.image_last_url, None)
+        validate_reference_inputs(self.reference_image_urls, self.reference_video_urls)
+        for value in self.reference_audio_urls:
+            if value.startswith("data:video/"):
+                raise ValueError(
+                    "Audio references must be HTTP(S) URLs or audio data URIs"
+                )
+            validate_tts_media(value)
+        return self
+
+
 class Flux3VideoGenRequest(_StrictVideoPayload):
     prompt: str = Field(min_length=1, max_length=5000)
     model: Literal["flux3"] = "flux3"
@@ -1174,6 +1236,7 @@ VideoGenerateRequest = Annotated[
     | KlingV4VideoGenRequest
     | Wan27VideoGenRequest
     | Wan30VideoGenRequest
+    | HappyWanVideoGenRequest
     | Flux3VideoGenRequest,
     Discriminator("model"),
     BeforeValidator(normalize_grok_model),
@@ -1415,7 +1478,12 @@ VideoUpscaleResolution = Literal["720p", "1080p", "1440p", "4k"]
 VideoUpscaleModel = Literal["seedvr2", "topaz-prob-4", "topaz-slp-2.5", "topaz-ast-2"]
 LipsyncVideoResolution = Literal["360p", "480p", "720p"]
 LipsyncImageModel = Literal[
-    "inftalk", "ltx23", "heygen-avatar-4", "heygen-avatar-6", "heygen-avatar-6-turbo"
+    "inftalk",
+    "ltx23",
+    "minimax-h3-turbo",
+    "heygen-avatar-4",
+    "heygen-avatar-6",
+    "heygen-avatar-6-turbo",
 ]
 LipsyncVideoModel = Literal["inftalk", "heygen-speed", "heygen-precision"]
 LipsyncImageResolution = Literal["360p", "480p", "720p"]
@@ -1471,6 +1539,29 @@ class LipsyncImagePayload(BaseModel):
     prompt: str | None = None
     seed: int = -1
     callback_url: str | None = None
+
+
+class MiniMaxH3TurboImageLipsyncPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    model: Literal["minimax-h3-turbo"]
+    image_url: str
+    audio_url: str
+    resolution: Literal["720p"] = "720p"
+    prompt: str | None = None
+    seed: int = -1
+    callback_url: HttpUrl | None = None
+
+    @field_validator("image_url")
+    @classmethod
+    def validate_image(cls, value: str) -> str:
+        validate_frame_inputs(value, None)
+        return value
+
+    @field_validator("audio_url")
+    @classmethod
+    def validate_audio(cls, value: str) -> str:
+        return validate_tts_media(value)
 
 
 class HeyGenImageLipsyncPayload(BaseModel):

@@ -54,6 +54,7 @@ from ..schemas import (
     ImageUpscalePayload,
     ImageVectorizePayload,
     LipsyncImagePayload,
+    MiniMaxH3TurboImageLipsyncPayload,
     LipsyncVideoPayload,
     TaskResponse,
     VideoEditRequest,
@@ -153,18 +154,21 @@ def extract_task_failure(payload: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     if billed_cost is not None:
         details["billed_cost"] = billed_cost
     message = extract_failure_message(error)
-    if not message:
-        for key in ("message", "detail", "reason"):
-            message = extract_failure_message(payload.get(key))
-            if message:
-                break
-
     code = extract_failure_code(error)
     if not code:
         for key in ("error_code", "code"):
             value = payload.get(key)
             if isinstance(value, str) and value:
                 code = value
+                break
+    if not code and isinstance(error, str) and error.strip():
+        api_message = payload.get("message")
+        if isinstance(api_message, str) and api_message.strip():
+            code, message = error, api_message.strip()
+    if not message:
+        for key in ("message", "detail", "reason"):
+            message = extract_failure_message(payload.get(key))
+            if message:
                 break
     if code:
         details["api_error_code"] = code
@@ -928,6 +932,7 @@ def build_lipsync_video_payload(**values: Any) -> dict[str, Any]:
 _LIPSYNC_IMAGE_BUILDERS: dict[str, type[BaseModel]] = {
     "inftalk": LipsyncImagePayload,
     "ltx23": LipsyncImagePayload,
+    "minimax-h3-turbo": MiniMaxH3TurboImageLipsyncPayload,
     "heygen-avatar-4": HeyGenImageLipsyncPayload,
     "heygen-avatar-6": HeyGenAvatar6Payload,
     "heygen-avatar-6-turbo": HeyGenAvatar6Payload,

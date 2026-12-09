@@ -55,13 +55,10 @@ everypixel image generate "editorial product photo on a white background" \
 Media commands wait for completion by default. See [Tasks and downloads](#async-tasks-and-downloads)
 for background jobs and [JSON output](#json-output) for scripts.
 
-Use `--help` for command syntax. To list image generation models, select their
-enum from OpenAPI:
-
-```bash
-everypixel image generate --help
-everypixel docs openapi --jq .components.schemas.ImageGenerateModelEnum.enum
-```
+Use `--help` for command syntax. Find exact model IDs in the lists for
+[images](#supported-image-models), [video](#supported-video-models),
+[audio and lip sync](#supported-audio-and-lipsync-models), and
+[chat](#supported-chat-models).
 
 Examples use Bash syntax. Examples that extract IDs with `jq` require the
 separate `jq` command.
@@ -134,6 +131,22 @@ and saved voice management endpoints do not support cost estimation.
 | `everypixel image angles --image FILE` | Change the camera angle of an image |
 | `everypixel image colors --image FILE --reference FILE` | Transfer colors from a reference image |
 
+#### Supported image models
+
+| Commands | Family | Accepted `--model` IDs |
+| --- | --- | --- |
+| `image generate`, `image edit` | FLUX | `flux2`, `flux3` |
+| `image generate`, `image edit` | Gemini and Nano Banana | `gemini-3.1-flash`, `gemini-3.1-flash-lite`, `gemini-3-pro`, `gemini-nano-banana-2.1`, `gemini-nano-banana-3` |
+| `image generate`, `image edit` | GPT Image | `gpt-image-2`, `gpt-image-2.5-sunburst`, `gpt-image-2.6-sunburst` |
+| `image generate`, `image edit` | Grok Imagine | `grok-imagine`, `grok-imagine-2`, `grok-imagine-2-low` |
+| `image generate`, `image edit` | Seedream | `seedream-5`, `seedream-5-pro`, `seedream-5-flash`, `seedream-5.5` |
+| `image generate`, `image edit` | WAN | `wan2.7`, `wan2.7-pro` |
+| `image generate` | Krea and Recraft | `krea2` (default), `recraftv4_1_vector`, `recraftv4_1_pro_vector` |
+| `image edit` | Qwen | `qwen` |
+| `image upscale` | SeedVR2 and FLUX | `seedvr2` (default), `flux2` |
+
+`image edit` defaults to `flux2`.
+
 Examples:
 
 ```bash
@@ -164,7 +177,7 @@ Recraft V4.1 vector models (`recraftv4_1_vector`, `recraftv4_1_pro_vector`)
 produce SVG files and accept optional JSON palette `--controls`. Use `--size`
 to select their aspect ratio. Raster models also accept `--resolution`.
 
-Image generation defaults to Krea 2 (`krea2`). Krea 2 accepts `--quality low`
+Krea 2 accepts `--quality low`
 (the default) or `--quality medium`. Only Krea 2 uses `--lora-url`. To generate
 a transparent image from a source image, use
 `--model flux2 --style transparent --image FILE`. Use `image edit` for other
@@ -175,8 +188,7 @@ models do not accept `--resolution`.
 Use `--size portrait_5_4` for 4:5 or `--size landscape_5_4` for 5:4. For Grok,
 choose one of the other size presets.
 
-GPT Image models are `gpt-image-2`, `gpt-image-2.5-sunburst`, and
-`gpt-image-2.6-sunburst`. Generation and editing accept
+GPT Image generation and editing accept
 `--quality low|medium|high` (default: `medium`); both Sunburst models also accept
 `xhigh` and `max`. At `--resolution 3k`, choose `square`, `portrait_5_4`,
 or `landscape_5_4`.
@@ -197,26 +209,41 @@ everypixel image generate "a looping animation of a waving cat" \
   --frame-duration-ms 200 --download ./outputs
 ```
 
-Other image models include `flux3`, `gemini-nano-banana-2.1` (Nano Banana 2.1),
-`gemini-3.1-flash-lite` (Nano Banana 2 Lite), `seedream-5-flash`, and
-`seedream-5.5`. Nano Banana 2 Lite uses `--resolution 1k`. Seedream 5.5 accepts
-`1k`, `1.5k`, and `2k` (default) for generation and editing. Repeat
+Nano Banana 3 supports `--resolution 8k` for image generation and editing.
+Nano Banana 2 Lite (`gemini-3.1-flash-lite`) uses `--resolution 1k`.
+Seedream 5.5 accepts `1k`, `1.5k`, and `2k` (default) for generation and editing. Repeat
 `--image` to provide multiple inputs to an editing model.
 
 ### Video
 
 | Command | Description |
 | --- | --- |
-| `everypixel video generate PROMPT` | Generate video from text |
-| `everypixel video from-image PROMPT --image FILE` | Animate an image |
-| `everypixel video first-last PROMPT` | Generate video between first and last frames |
+| `everypixel video generate PROMPT` | Generate video from text, frames, or references |
 | `everypixel video edit` | Edit video with text and media references |
 | `everypixel video upscale` | Upscale a video, URL, or existing task result |
+
+#### Supported video models
+
+| Commands | Accepted `--model` IDs |
+| --- | --- |
+| `video generate`, `video edit` | `flux3`, `gemini-omni-1.1-flash`, `gemini-omni-1.2-flash`, `kling-3-omni`, `kling-4`, `seedance2`, `seedance2-mini`, `seedance2.5`, `wan2.7` |
+| `video generate` | `grok-imagine`, `grok-imagine-1.5`, `happywan`, `kling-3`, `kling-3-turbo`, `ltx23`, `minimax-h3`, `minimax-h3-turbo`, `wan3.0` |
+| `video edit` | `aleph2` |
+| `video upscale` | `seedvr2` (default), `topaz-prob-4`, `topaz-slp-2.5`, `topaz-ast-2` |
+| `video translate` | `heygen-speed` (default), `heygen-precision` |
+
+`video generate` defaults to `ltx23` and `video edit` defaults to `seedance2`.
+`grok` and `grok15` are aliases for `grok-imagine` and `grok-imagine-1.5`.
+
+| Frame options for `video generate` | Accepted `--model` IDs |
+| --- | --- |
+| `--image` and optional `--last-image` | `flux3`, `gemini-omni-1.1-flash`, `gemini-omni-1.2-flash`, `happywan`, `kling-4`, `ltx23`, `minimax-h3`, `minimax-h3-turbo`, `seedance2`, `seedance2-mini`, `seedance2.5`, `wan2.7`, `wan3.0` |
+| `--image` | `grok-imagine`, `grok-imagine-1.5` |
 
 Animate a local image or continue a video:
 
 ```bash
-everypixel video from-image "subtle camera movement and natural wind" \
+everypixel video generate "subtle camera movement and natural wind" \
   --image ./first-frame.png --model ltx23 --download ./outputs
 
 everypixel video edit "continue the scene with a slow camera pan" \
@@ -240,15 +267,16 @@ models accept `--task-id` as an alternative to `--video`.
 
 Input options depend on the model:
 
-- `first-last` accepts `--image` and `--last-image` for models that support frame pairs.
 - MiniMax and WAN 3.0 accept repeatable reference options, separately from frame inputs.
   Use `--reference-image`, `--reference-video`, and, for MiniMax, `--reference-audio`.
+- HappyWan (`happywan`) generates 2–45 seconds of video from text, frames, or
+  references. With `video generate`, provide either `--image` and/or
+  `--last-image`, or repeat `--reference-image`, `--reference-video`, and
+  `--reference-audio` as needed. A prompt is optional when media is supplied.
 - Gemini Omni and Seedance generation accept frame images or `--reference-image`, separately.
-  Use `--model seedance2`, `seedance2-mini`, or `seedance2.5` with `from-image` or
-  `first-last`. Seedance 2.5 derives the aspect ratio from the first frame.
+  Seedance 2.5 derives the aspect ratio from the first frame.
 - Grok Imagine 1.5 (`grok-imagine-1.5`) requires `--image` and supports 1080p.
-- Kling 4 (`kling-4`) supports text-to-video, `from-image`, and `first-last`.
-  For `video edit`, provide a source with `--video` or `--task-id` and repeat
+- For Kling 4 `video edit`, provide a source with `--video` or `--task-id` and repeat
   `--image` to add optional reference images.
 - Aleph 2 accepts repeatable `--keyframe` JSON; inspect `video edit --help` for its fields.
 
@@ -272,8 +300,6 @@ optional callback URL. It inherits the prompt, media, duration, aspect ratio,
 seed, and audio settings from the draft. Both stages are billed as separate
 tasks. `status` exposes the resolved seed, draft state, and draft expiry.
 
-For upscaling, use `seedvr2` (the default) or a Topaz model such as `topaz-prob-4`:
-
 ```bash
 everypixel video upscale --video ./input.mp4 \
   --model topaz-prob-4 --resolution 4k --download ./outputs
@@ -292,6 +318,21 @@ everypixel video upscale --video ./input.mp4 \
 | `everypixel audio tts-voice` | Save audio samples or a design preview as a voice |
 | `everypixel audio tts-voices` | List presets and saved voices |
 | `everypixel audio tts-delete` | Delete an owned saved voice |
+
+#### Supported audio and lipsync models
+
+| Command | Accepted `--model` IDs |
+| --- | --- |
+| `audio tts-create` with Qwen presets | `qwen3` (API default) |
+| `audio tts-create` with a saved ElevenLabs voice | `eleven_v4`, `eleven_v4_turbo`, `eleven_v3`, `eleven_v3_conversational`, `eleven_multilingual_v2`, `eleven_flash_v2_5` |
+| `audio tts-clone` | `qwen3` (default) |
+| `audio tts-design` | `qwen3` (default), `eleven_multilingual_ttv_v2`, `eleven_ttv_v3` |
+| `lipsync image` | `inftalk` (default), `ltx23`, `minimax-h3-turbo` (720p), `heygen-avatar-4`, `heygen-avatar-6`, `heygen-avatar-6-turbo` |
+| `lipsync video` | `inftalk` (default), `heygen-speed`, `heygen-precision` |
+
+`audio transcribe` uses the API's transcription model. For voice management,
+`tts-voice` and `tts-voices` select the provider with `--provider labs` for
+Qwen or `--provider elevenlabs` for ElevenLabs.
 
 Synchronize video, transcribe audio, or synthesize speech with a Qwen preset:
 
@@ -339,10 +380,10 @@ everypixel video translate --video ./input.mp4 --output-language Spanish \
 Translation creates one task for one target language. Use `--estimate-cost`
 with HeyGen lipsync or translation to request a quote.
 
-`--speaker`, `--style`, `--language`, and `--seed` are Qwen controls;
-`--character` applies only to Qwen voice design. ElevenLabs synthesis uses
-`--voice-id` instead of preset controls. `tts-clone` and `tts-design` default
-to Qwen; `tts-create` lets the API choose when `--model` is omitted.
+`--speaker`, `--style`, `--language`, and `--seed` are Qwen controls.
+`--character` applies only to Qwen voice design. For ElevenLabs synthesis,
+pass a saved ElevenLabs `--voice-id` with `tts-create`. For Qwen cloning,
+pass `--audio` or a saved Qwen `--voice-id` with `tts-clone`.
 
 Design an ElevenLabs preview, save the first preview as a voice, and use it:
 
@@ -368,10 +409,14 @@ To save your own samples, use `tts-voice --name "My voice" --provider elevenlabs
 `--provider labs` and one sample. Saved Qwen voices work with `tts-clone --voice-id`.
 
 List saved ElevenLabs voices with `everypixel audio tts-voices --provider elevenlabs`.
-See the [API documentation](https://labs.everypixel.com/docs) for model choices
-and text constraints.
+See the [API documentation](https://labs.everypixel.com/docs) for text
+constraints.
 
 ### Chat
+
+#### Supported chat models
+
+The supported model for `chat` is `glm-5.3`.
 
 ```bash
 everypixel chat "Explain how a rainbow forms."
@@ -381,8 +426,8 @@ everypixel chat --input-file ./conversation.json --output-json
 ```
 
 Chat uses the same credentials as other commands and requires the client's
-`chat` scope. The default model is `glm-5.3`. Each invocation sends one request;
-use `--input-file` for conversation history, function tools, or other API options:
+`chat` scope. Each invocation sends one request.
+Use `--input-file` for conversation history, function tools, or other API options.
 
 ```json
 {
@@ -415,6 +460,10 @@ automatically when the endpoint supports them.
 | `everypixel faces --image FILE` | Detect faces in an image |
 | `everypixel captioning --image FILE` | Generate an image caption |
 | `everypixel video-keywords --video FILE` | Extract video keywords |
+
+#### Models for visual analysis
+
+The API selects the model for these commands.
 
 ```bash
 everypixel keywords \
@@ -477,6 +526,20 @@ everypixel run image_generate --help-schema --output-json
 everypixel run /v1/image_generate \
   --method POST \
   --input-file ./payload.json
+```
+
+#### Supported models for generic API calls
+
+The selected OpenAPI schema lists the model IDs for each API operation.
+To print the model IDs for image and video generation and editing with `jq`,
+run the following commands.
+
+```bash
+for operation in image_generate image_edit video_generate video_edit; do
+  printf '%s\n' "$operation"
+  everypixel run "$operation" --help-schema --output-json \
+    | jq -r '.request_body.content_types[0].schema.discriminator.mapping | keys[]'
+done
 ```
 
 `--help-schema` shows the operation definition. Referenced component schemas

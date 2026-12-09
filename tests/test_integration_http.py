@@ -506,6 +506,37 @@ def test_tts_preserves_text_and_rejects_qwen_over_limit(
             "generate",
             "x",
             "--model",
+            "ltx23",
+            "--last-image",
+            "https://img.test/last.png",
+        ],
+        [
+            "video",
+            "generate",
+            "--model",
+            "happywan",
+            "--last-image",
+            "https://img.test/last.png",
+            "--reference-audio",
+            "https://cdn.test/reference.mp3",
+        ],
+        [
+            "lipsync",
+            "image",
+            "--model",
+            "minimax-h3-turbo",
+            "--image",
+            "https://img.test/face.jpg",
+            "--audio",
+            "https://cdn.test/voice.mp3",
+            "--resolution",
+            "480p",
+        ],
+        [
+            "video",
+            "generate",
+            "x",
+            "--model",
             "wan3.0",
             "--reference-audio",
             "https://cdn.test/reference.mp3",
@@ -1137,6 +1168,26 @@ def test_wan_image_generate_uses_provider_default_resolution(monkeypatch):
     assert body["resolution"] == "2k"
 
 
+@pytest.mark.parametrize("operation", ["generate", "edit"])
+@respx.mock
+def test_nano_banana_3_accepts_8k(operation, monkeypatch):
+    route = mock_async_post(f"/v1/image_{operation}")
+    source = "https://img.test/source.png"
+    media = ["--image", source] if operation == "edit" else []
+    model = "gemini-nano-banana-3"
+
+    invoke_json(
+        ["image", operation, "a lake", "--model", model, "--resolution", "8k", *media],
+        monkeypatch,
+    )
+
+    body = request_json(route)
+    assert body["model"] == model
+    assert body["resolution"] == "8k"
+    if operation == "edit":
+        assert body["image_urls"] == [source]
+
+
 @pytest.mark.parametrize(
     ("model", "count", "resolution", "size"),
     [
@@ -1714,14 +1765,15 @@ def test_video_from_image_payload(monkeypatch):
     assert body["callback_url"] == "https://hooks.test/callback"
 
 
+@pytest.mark.parametrize("command", ["generate", "first-last"])
 @respx.mock
-def test_video_first_last_payload(monkeypatch):
+def test_ltx23_frame_pair_payload(command, monkeypatch):
     route = mock_async_post("/v1/video_generate")
 
     invoke_json(
         [
             "video",
-            "first-last",
+            command,
             "transition",
             "--image",
             "https://img.test/first.png",
@@ -1738,6 +1790,7 @@ def test_video_first_last_payload(monkeypatch):
     )
 
     body = request_json(route)
+    assert body["model"] == "ltx23"
     assert body["image_url"] == "https://img.test/first.png"
     assert body["image_last_url"] == "https://img.test/last.png"
     assert body["aspect_ratio"] == "1:1"
@@ -1782,6 +1835,62 @@ def test_kling4_video_generation_payload(command, frames, expected, monkeypatch)
         "duration": 5,
         "resolution": "720p",
         "aspect_ratio": "16:9",
+        **expected,
+    }
+
+
+@pytest.mark.parametrize(
+    "media,expected",
+    [
+        (
+            ["--last-image", "https://img.test/last.png"],
+            {"image_last_url": "https://img.test/last.png"},
+        ),
+        (
+            [
+                "--reference-image",
+                "https://img.test/reference.png",
+                "--reference-video",
+                "https://cdn.test/reference.mp4",
+                "--reference-audio",
+                "https://cdn.test/reference.mp3",
+            ],
+            {
+                "reference_image_urls": ["https://img.test/reference.png"],
+                "reference_video_urls": ["https://cdn.test/reference.mp4"],
+                "reference_audio_urls": ["https://cdn.test/reference.mp3"],
+            },
+        ),
+    ],
+)
+@respx.mock
+def test_happywan_generation_without_prompt(media, expected, monkeypatch):
+    route = mock_async_post("/v1/video_generate")
+    invoke_json(
+        [
+            "video",
+            "generate",
+            "--model",
+            "happywan",
+            "--duration",
+            "45",
+            "--no-generate-audio",
+            *media,
+        ],
+        monkeypatch,
+    )
+
+    body = request_json(route)
+    assert "prompt" not in body
+    assert body == {
+        "model": "happywan",
+        "duration": 45,
+        "resolution": "1080p",
+        "aspect_ratio": "adaptive",
+        "reference_image_urls": [],
+        "reference_video_urls": [],
+        "reference_audio_urls": [],
+        "generate_audio": False,
         **expected,
     }
 
@@ -1831,8 +1940,11 @@ def test_lipsync_video_payload(monkeypatch):
     }
 
 
+@pytest.mark.parametrize(
+    "model,resolution", [("inftalk", "480p"), ("minimax-h3-turbo", "720p")]
+)
 @respx.mock
-def test_lipsync_image_payload(monkeypatch):
+def test_lipsync_image_payload(model, resolution, monkeypatch):
     route = mock_async_post("/v1/image_lipsync")
 
     invoke_json(
@@ -1844,7 +1956,7 @@ def test_lipsync_image_payload(monkeypatch):
             "--audio",
             "https://cdn.test/voice.mp3",
             "--model",
-            "inftalk",
+            model,
             "--callback-url",
             "https://hooks.test/callback",
         ],
@@ -1854,7 +1966,8 @@ def test_lipsync_image_payload(monkeypatch):
     body = request_json(route)
     assert body["image_url"] == "https://img.test/face.jpg"
     assert body["audio_url"] == "https://cdn.test/voice.mp3"
-    assert body["model"] == "inftalk"
+    assert body["model"] == model
+    assert body["resolution"] == resolution
     assert body["callback_url"] == "https://hooks.test/callback"
 
 
