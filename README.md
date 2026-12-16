@@ -135,7 +135,7 @@ and saved voice management endpoints do not support cost estimation.
 
 | Commands | Family | Accepted `--model` IDs |
 | --- | --- | --- |
-| `image generate`, `image edit` | FLUX | `flux2`, `flux3` |
+| `image generate`, `image edit` | FLUX | `flux2`, `flux3`, `flux3.1` |
 | `image generate`, `image edit` | Gemini and Nano Banana | `gemini-3.1-flash`, `gemini-3.1-flash-lite`, `gemini-3-pro`, `gemini-nano-banana-2.1`, `gemini-nano-banana-3` |
 | `image generate`, `image edit` | GPT Image | `gpt-image-2`, `gpt-image-2.5-sunburst`, `gpt-image-2.6-sunburst` |
 | `image generate`, `image edit` | Grok Imagine | `grok-imagine`, `grok-imagine-2`, `grok-imagine-2-low` |
@@ -210,6 +210,8 @@ everypixel image generate "a looping animation of a waving cat" \
 ```
 
 Nano Banana 3 supports `--resolution 8k` for image generation and editing.
+FLUX 3.1 accepts `--quality fast` or `--quality high` (default) and
+`--resolution 1k|1.5k|2k|3k|4k` for both commands.
 Nano Banana 2 Lite (`gemini-3.1-flash-lite`) uses `--resolution 1k`.
 Seedream 5.5 accepts `1k`, `1.5k`, and `2k` (default) for generation and editing. Repeat
 `--image` to provide multiple inputs to an editing model.
@@ -226,7 +228,7 @@ Seedream 5.5 accepts `1k`, `1.5k`, and `2k` (default) for generation and editing
 
 | Commands | Accepted `--model` IDs |
 | --- | --- |
-| `video generate`, `video edit` | `flux3`, `gemini-omni-1.1-flash`, `gemini-omni-1.2-flash`, `kling-3-omni`, `kling-4`, `seedance2`, `seedance2-mini`, `seedance2.5`, `wan2.7` |
+| `video generate`, `video edit` | `flux3`, `flux3.1`, `gemini-omni-1.1-flash`, `gemini-omni-1.2-flash`, `kling-3-omni`, `kling-4`, `seedance2`, `seedance2-mini`, `seedance2.5`, `wan2.7` |
 | `video generate` | `grok-imagine`, `grok-imagine-1.5`, `happywan`, `kling-3`, `kling-3-turbo`, `ltx23`, `minimax-h3`, `minimax-h3-turbo`, `wan3.0` |
 | `video edit` | `aleph2` |
 | `video upscale` | `seedvr2` (default), `topaz-prob-4`, `topaz-slp-2.5`, `topaz-ast-2` |
@@ -238,7 +240,7 @@ Seedream 5.5 accepts `1k`, `1.5k`, and `2k` (default) for generation and editing
 | Frame options for `video generate` | Accepted `--model` IDs |
 | --- | --- |
 | `--image` and optional `--last-image` | `flux3`, `gemini-omni-1.1-flash`, `gemini-omni-1.2-flash`, `happywan`, `kling-4`, `ltx23`, `minimax-h3`, `minimax-h3-turbo`, `seedance2`, `seedance2-mini`, `seedance2.5`, `wan2.7`, `wan3.0` |
-| `--image` | `grok-imagine`, `grok-imagine-1.5` |
+| `--image` | `flux3.1`, `grok-imagine`, `grok-imagine-1.5` |
 
 Animate a local image or continue a video:
 
@@ -276,6 +278,11 @@ Input options depend on the model:
 - Gemini Omni and Seedance generation accept frame images or `--reference-image`, separately.
   Seedance 2.5 derives the aspect ratio from the first frame.
 - Grok Imagine 1.5 (`grok-imagine-1.5`) requires `--image` and supports 1080p.
+- FLUX 3.1 accepts `--quality fast|high` and `--resolution 720p|1080p|2k|4k`.
+  Generate from a prompt with an optional opening frame or up to eight
+  references. For editing, specify `--duration` (5–20 seconds) and a source
+  with `--video` or `--task-id`. Add up to seven references with repeatable
+  `--image`, `--reference-video`, or `--reference-audio` flags.
 - For Kling 4 `video edit`, provide a source with `--video` or `--task-id` and repeat
   `--image` to add optional reference images.
 - Aleph 2 accepts repeatable `--keyframe` JSON; inspect `video edit --help` for its fields.
@@ -544,6 +551,14 @@ done
 
 `--help-schema` shows the operation definition. Referenced component schemas
 are included in the full document returned by `docs openapi`.
+
+`run video_soundtrack` creates a WAV soundtrack with `mmaudio` (default) or
+`mirelo-sfx` (Mirelo SFX 2.1).
+
+```bash
+everypixel run video_soundtrack --input model=mirelo-sfx \
+  --input video_url=./input.mp4 --prompt "Footsteps on gravel" --download ./outputs
+```
 
 The schema loader tries the live API first, then the local cache, and finally
 the schema bundled with the package.

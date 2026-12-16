@@ -692,8 +692,8 @@ def image_generate(
         typer.Option(
             "--quality",
             help=(
-                "Krea 2: low (default) or medium. GPT Image: low, medium, high "
-                "(2.5/2.6: also xhigh, max)."
+                "Krea 2: low or medium. GPT Image: low, medium, high "
+                "(2.5/2.6 also xhigh, max). FLUX 3.1: fast or high."
             ),
         ),
     ] = None,
@@ -766,7 +766,10 @@ def image_edit(
         Optional[str],
         typer.Option(
             "--quality",
-            help="GPT Image quality: low, medium, high; 2.5/2.6 also xhigh, max.",
+            help=(
+                "GPT Image: low, medium, high (2.5/2.6 also xhigh, max). "
+                "FLUX 3.1: fast or high."
+            ),
         ),
     ] = None,
     complexity: Annotated[
@@ -960,6 +963,9 @@ def video_generate(
         typer.Argument(help="Optional for draft finalization and HappyWan with media."),
     ] = None,
     model: str = "ltx23",
+    quality: Annotated[
+        Optional[str], typer.Option(help="FLUX 3.1 quality: fast or high.")
+    ] = None,
     duration: Optional[int] = None,
     resolution: Optional[str] = None,
     aspect_ratio: Annotated[Optional[str], typer.Option("--aspect-ratio")] = None,
@@ -974,24 +980,21 @@ def video_generate(
         list[str],
         typer.Option(
             "--reference-image",
-            help=(
-                "MiniMax, Wan, HappyWan, Omni or Seedance reference image URL/path. "
-                "Can be repeated."
-            ),
+            help=("Reference image URL or local path. Can be repeated."),
         ),
     ] = [],
     reference_video: Annotated[
         list[str],
         typer.Option(
             "--reference-video",
-            help="MiniMax, Wan or HappyWan reference video URL/path. Can be repeated.",
+            help="Reference video URL or local path. Can be repeated.",
         ),
     ] = [],
     reference_audio: Annotated[
         list[str],
         typer.Option(
             "--reference-audio",
-            help="MiniMax or HappyWan reference audio URL/path. Can be repeated.",
+            help="Reference audio URL or local path. Can be repeated.",
         ),
     ] = [],
     seed: Optional[int] = None,
@@ -1024,6 +1027,7 @@ def video_generate(
             draft_from_task_id=draft_from_task_id,
             prompt=prompt,
             model=model,
+            quality=quality,
             duration=duration,
             resolution=resolution,
             aspect_ratio=aspect_ratio,
@@ -1048,6 +1052,9 @@ def video_edit(
         typer.Argument(help="Edit prompt; optional for Aleph 2 or draft finalization."),
     ] = None,
     model: Annotated[str, typer.Option("--model")] = "seedance2",
+    quality: Annotated[
+        Optional[str], typer.Option(help="FLUX 3.1 quality: fast or high.")
+    ] = None,
     image: Annotated[
         list[str], typer.Option("--image", help="Reference image URL or local path.")
     ] = [],
@@ -1065,6 +1072,12 @@ def video_edit(
         Optional[str],
         typer.Option("--audio", help="Reference audio URL or local path."),
     ] = None,
+    reference_video: Annotated[
+        list[str], typer.Option(help="FLUX 3.1 reference video. Can be repeated.")
+    ] = [],
+    reference_audio: Annotated[
+        list[str], typer.Option(help="FLUX 3.1 reference audio. Can be repeated.")
+    ] = [],
     duration: Optional[int] = None,
     resolution: Optional[str] = None,
     aspect_ratio: Annotated[Optional[str], typer.Option("--aspect-ratio")] = None,
@@ -1112,6 +1125,9 @@ def video_edit(
             prompt=prompt,
             model=model,
             images=image,
+            quality=quality,
+            reference_videos=reference_video,
+            reference_audios=reference_audio,
             video=video,
             task_id=task_id,
             audio=audio,
@@ -1134,6 +1150,9 @@ def video_from_image(
     image: Annotated[str, typer.Option("--image")],
     prompt: Annotated[Optional[str], typer.Argument()] = None,
     model: str = "ltx23",
+    quality: Annotated[
+        Optional[str], typer.Option(help="FLUX 3.1 quality: fast or high.")
+    ] = None,
     duration: Optional[int] = None,
     resolution: Optional[str] = None,
     aspect_ratio: Annotated[Optional[str], typer.Option("--aspect-ratio")] = None,
@@ -1167,6 +1186,7 @@ def video_from_image(
             draft_from_task_id=draft_from_task_id,
             prompt=prompt,
             model=model,
+            quality=quality,
             duration=duration,
             resolution=resolution,
             aspect_ratio=aspect_ratio,

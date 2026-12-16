@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.10.0] - 2026-12-16
+
+- Add FLUX 3.1 image and video generation and editing with Fast and High quality.
+- Add Mirelo SFX 2.1 to `run video_soundtrack`. Soundtrack generation returns WAV audio.
+
 ## [0.9.0] - 2026-12-09
 
 - Add Nano Banana 3 image generation and editing up to 8K.

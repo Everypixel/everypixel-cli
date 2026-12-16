@@ -116,12 +116,31 @@ def test_seedance25_edit_accepts_audio_only(monkeypatch):
     assert route.call_count == 1
 
 
+@pytest.mark.parametrize("model", ["flux3", "flux3.1"])
 @respx.mock
-def test_flux3_continuation_and_generic_edit_parity(monkeypatch):
+def test_flux_continuation_and_generic_edit_parity(model, monkeypatch):
     route = respx.post("https://api.test/v1/video_edit").mock(
         return_value=pending_response()
     )
     video = str(FIXTURES / "result-1.mp4")
+    reference = "https://cdn.test/reference.mp4"
+    audio = str(FIXTURES / "result-2.mp3")
+    options = (
+        [
+            "--quality",
+            "fast",
+            "--resolution",
+            "2k",
+            "--duration",
+            "20",
+            "--reference-video",
+            reference,
+            "--reference-audio",
+            audio,
+        ]
+        if model == "flux3.1"
+        else ["--no-generate-audio"]
+    )
     result = invoke(
         [
             "-j",
@@ -130,21 +149,30 @@ def test_flux3_continuation_and_generic_edit_parity(monkeypatch):
             "edit",
             "continue the scene",
             "--model",
-            "flux3",
+            model,
             "--video",
             video,
             "--aspect-ratio",
             "2:1",
-            "--no-generate-audio",
+            *options,
         ],
         monkeypatch,
     )
     assert result.exit_code == 0, result.output
     body = json.loads(route.calls[0].request.content)
     assert body["video_url"].startswith("data:video/mp4;base64,")
-    assert body["generate_audio"] is False
     assert body["aspect_ratio"] == "2:1"
     generic = {**body, "video_url": video}
+    if model == "flux3.1":
+        assert body["quality"] == "fast"
+        assert body["resolution"] == "2k"
+        assert body["duration"] == 20
+        assert body["reference_video_urls"] == [reference]
+        assert body["reference_audio_urls"][0].startswith("data:audio/")
+        assert "generate_audio" not in body
+        generic["reference_audio_urls"] = [audio]
+    else:
+        assert body["generate_audio"] is False
     items = [
         part
         for key, value in generic.items()

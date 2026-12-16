@@ -47,6 +47,7 @@ def test_bundled_openapi_has_current_video_edit_contract():
         "gemini-omni-1.1-flash",
         "gemini-omni-1.2-flash",
         "flux3",
+        "flux3.1",
     }
     generate_schema = schema["paths"]["/v1/video_generate"]["post"]["requestBody"][
         "content"
@@ -58,6 +59,7 @@ def test_bundled_openapi_has_current_video_edit_contract():
         "grok-imagine",
         "grok-imagine-1.5",
         "flux3",
+        "flux3.1",
         "seedance2",
         "seedance2.5",
         "kling-3",
@@ -111,6 +113,7 @@ def test_bundled_openapi_has_current_video_edit_contract():
         "wan3.0": "Wan30VideoGenRequest",
         "happywan": "HappyWanVideoGenRequest",
         "flux3": "Flux3VideoGenRequest",
+        "flux3.1": "Flux31VideoGenRequest",
         "gemini-omni-1.2-flash": "OmniVideoGenRequest",
         "seedance2.5": "Seedance2VideoGenRequest",
         "kling-4": "KlingV4VideoGenRequest",
@@ -121,6 +124,21 @@ def test_bundled_openapi_has_current_video_edit_contract():
     assert edit_schema["discriminator"]["mapping"]["flux3"] == (
         "#/components/schemas/Flux3VideoEditRequest"
     )
+    assert edit_schema["discriminator"]["mapping"]["flux3.1"] == (
+        "#/components/schemas/Flux31VideoEditRequest"
+    )
+    assert components["Flux31VideoResolution"]["enum"] == ["720p", "1080p", "2k", "4k"]
+    assert components["Flux31Quality"]["enum"] == ["fast", "high"]
+    assert "duration" in components["Flux31VideoEditRequest"]["required"]
+    soundtrack = schema["paths"]["/v1/video_soundtrack"]["post"]
+    assert soundtrack["operationId"] == "video_soundtrack_v1_video_soundtrack_post"
+    assert soundtrack["requestBody"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/VideoSoundtrackRequest"
+    }
+    assert components["VideoSoundtrackRequest"]["properties"]["model"]["enum"] == [
+        "mmaudio",
+        "mirelo-sfx",
+    ]
     seedance = components["Seedance2VideoGenRequest"]
     for name in ("Seedance2VideoGenRequest", "Seedance2VideoEditRequest"):
         properties = components[name]["properties"]

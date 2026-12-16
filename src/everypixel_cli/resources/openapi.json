@@ -939,8 +939,15 @@
             "type": "string"
           },
           "resolution": {
-            "$ref": "#/components/schemas/ImageGenerateResolutionEnum",
-            "default": "1k"
+            "default": "1k",
+            "enum": [
+              "1k",
+              "2k",
+              "3k",
+              "4k"
+            ],
+            "title": "Resolution",
+            "type": "string"
           },
           "seed": {
             "default": -1,
@@ -965,6 +972,351 @@
         ],
         "title": "Flux2ImageGenerateRequest",
         "type": "object"
+      },
+      "Flux31ImageEditRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "callback_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callback Url"
+          },
+          "image_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageSizeEnum"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image_urls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Image Urls",
+            "type": "array"
+          },
+          "model": {
+            "const": "flux3.1",
+            "title": "Model",
+            "type": "string"
+          },
+          "prompt": {
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Flux31Quality",
+            "default": "high"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/ImageGenerateResolutionEnum",
+            "default": "1k"
+          },
+          "seed": {
+            "default": -1,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "prompt",
+          "image_urls",
+          "model"
+        ],
+        "title": "Flux31ImageEditRequest",
+        "type": "object"
+      },
+      "Flux31ImageGenerateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "callback_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callback Url"
+          },
+          "image_size": {
+            "$ref": "#/components/schemas/ImageSizeEnum",
+            "default": "square"
+          },
+          "model": {
+            "const": "flux3.1",
+            "title": "Model",
+            "type": "string"
+          },
+          "prompt": {
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Flux31Quality",
+            "default": "high"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/ImageGenerateResolutionEnum",
+            "default": "1k"
+          },
+          "seed": {
+            "default": -1,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "prompt",
+          "model"
+        ],
+        "title": "Flux31ImageGenerateRequest",
+        "type": "object"
+      },
+      "Flux31Quality": {
+        "enum": [
+          "fast",
+          "high"
+        ],
+        "title": "Flux31Quality",
+        "type": "string"
+      },
+      "Flux31VideoAspectRatio": {
+        "enum": [
+          "auto",
+          "21:9",
+          "2:1",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16",
+          "9:21"
+        ],
+        "title": "Flux31VideoAspectRatio",
+        "type": "string"
+      },
+      "Flux31VideoEditRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "aspect_ratio": {
+            "$ref": "#/components/schemas/Flux31VideoAspectRatio",
+            "default": "16:9"
+          },
+          "callback_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callback Url"
+          },
+          "duration": {
+            "maximum": 20.0,
+            "minimum": 5.0,
+            "title": "Duration",
+            "type": "integer"
+          },
+          "model": {
+            "const": "flux3.1",
+            "title": "Model",
+            "type": "string"
+          },
+          "prompt": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Flux31Quality",
+            "default": "high"
+          },
+          "reference_audio_urls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Reference Audio Urls",
+            "type": "array"
+          },
+          "reference_image_urls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Reference Image Urls",
+            "type": "array"
+          },
+          "reference_video_urls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Reference Video Urls",
+            "type": "array"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/Flux31VideoResolution",
+            "default": "720p"
+          },
+          "video_from_task_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video From Task Id"
+          },
+          "video_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Url"
+          }
+        },
+        "required": [
+          "model",
+          "prompt",
+          "duration"
+        ],
+        "title": "Flux31VideoEditRequest",
+        "type": "object"
+      },
+      "Flux31VideoGenRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "aspect_ratio": {
+            "$ref": "#/components/schemas/Flux31VideoAspectRatio",
+            "default": "16:9"
+          },
+          "callback_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callback Url"
+          },
+          "duration": {
+            "default": 5,
+            "maximum": 20.0,
+            "minimum": 5.0,
+            "title": "Duration",
+            "type": "integer"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
+          "model": {
+            "const": "flux3.1",
+            "title": "Model",
+            "type": "string"
+          },
+          "prompt": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Flux31Quality",
+            "default": "high"
+          },
+          "reference_audio_urls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Reference Audio Urls",
+            "type": "array"
+          },
+          "reference_image_urls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Reference Image Urls",
+            "type": "array"
+          },
+          "reference_video_urls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Reference Video Urls",
+            "type": "array"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/Flux31VideoResolution",
+            "default": "720p"
+          }
+        },
+        "required": [
+          "model",
+          "prompt"
+        ],
+        "title": "Flux31VideoGenRequest",
+        "type": "object"
+      },
+      "Flux31VideoResolution": {
+        "enum": [
+          "720p",
+          "1080p",
+          "2k",
+          "4k"
+        ],
+        "title": "Flux31VideoResolution",
+        "type": "string"
       },
       "Flux3ImageEditRequest": {
         "properties": {
@@ -2836,6 +3188,7 @@
       "ImageGenerateResolutionEnum": {
         "enum": [
           "1k",
+          "1.5k",
           "2k",
           "3k",
           "4k"
@@ -6131,6 +6484,15 @@
             ],
             "title": "Callback Url"
           },
+          "model": {
+            "default": "mmaudio",
+            "enum": [
+              "mmaudio",
+              "mirelo-sfx"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
           "prompt": {
             "default": "",
             "maxLength": 2000,
@@ -7326,6 +7688,7 @@
     },
     "/v1/image_edit": {
       "post": {
+        "description": "Send a `prompt` describing the change and an `image_urls` array with at least one source image.\nThe default `model` is `flux2`. The input limit includes the source image.\n\n| Model | Max images | `resolution` | Additional options and limits |\n| --- | --- | --- | --- |\n| `flux2` | 5 | — | `megapixel_ratio` 0.5–1.5, default 1 |\n| `qwen` | 3 | — | `megapixel_ratio` 0.5–1.5, default 1 |\n| `flux3` | 10 | 1k, 2k, 4k | — |\n| `flux3.1` | 10 | 1k, 1.5k, 2k, 3k, 4k | `quality` fast or high |\n| `gemini-3.1-flash`, `gemini-nano-banana-2.1`, `gemini-3-pro` | 14 | 1k, 2k, 4k | — |\n| `gemini-3.1-flash-lite` | 14 | 1k | — |\n| `gemini-nano-banana-3` | 14 | 1k, 2k, 4k, 8k | — |\n| `gpt-image-2` | 16 | 1k, 2k, 3k | `quality` low, medium, high |\n| `gpt-image-2.5-sunburst` | 16 | 1k, 2k, 3k | `quality` low, medium, high, xhigh, max |\n| `gpt-image-2.6-sunburst` | 16 | 1k, 2k, 3k | Same quality levels as 2.5, plus output options below |\n| `grok-imagine`, `grok-imagine-2`, `grok-imagine-2-low` | 3 | 1k, 2k | No 5:4 or 4:5 |\n| `seedream-5` | 14 | 2k, 3k, 4k | — |\n| `seedream-5-pro`, `seedream-5-flash` | 10 | 1k, 2k | — |\n| `seedream-5.5` | 10 | 1k, 1.5k, 2k | — |\n| `wan2.7`, `wan2.7-pro` | 9 | 1k, 2k | — |\n\n### Size and format\n\n- `image_size` selects the shape. Use `square` or combine `portrait_` or `landscape_` with\n  `3_2`, `4_3`, `5_4` or `16_9`, for example `portrait_4_3`.\n- GPT Image at `3k` accepts only `square`, `portrait_5_4` and `landscape_5_4`.\n- All models accept optional `seed` (default `-1`) and `callback_url` for task notifications.\n\n### GPT Image 2.6 Sunburst\n\n- `complexity` controls planning independently of `quality`. Choose `low`, `medium` or `high`.\n- `output_format` defaults to `png`. Only `jpeg` and `webp` accept `output_compression` (0–100).\n- For `gif`, omit `resolution` and `image_size`. Set `frame_count` (2–16, default 9)\n  and `frame_duration_ms` (20–2000, default 200) to control the animation.\n\nSelect a model under **Request body → Examples**. Replace sample URLs and task IDs with your own values.",
         "operationId": "image_edit_v1_image_edit_post",
         "parameters": [
           {
@@ -7344,11 +7707,248 @@
         "requestBody": {
           "content": {
             "application/json": {
+              "examples": {
+                "flux2": {
+                  "summary": "flux2",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "flux2",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "flux3": {
+                  "summary": "flux3",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "flux3",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "flux3.1": {
+                  "summary": "flux3.1",
+                  "value": {
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "flux3.1",
+                    "prompt": "Change the sail to red",
+                    "quality": "high",
+                    "resolution": "2k"
+                  }
+                },
+                "gemini-3-pro": {
+                  "summary": "gemini-3-pro",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "gemini-3-pro",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "gemini-3.1-flash": {
+                  "summary": "gemini-3.1-flash",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "gemini-3.1-flash",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "gemini-3.1-flash-lite": {
+                  "summary": "gemini-3.1-flash-lite",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "gemini-3.1-flash-lite",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "gemini-nano-banana-2.1": {
+                  "summary": "gemini-nano-banana-2.1",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "gemini-nano-banana-2.1",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "gemini-nano-banana-3": {
+                  "summary": "gemini-nano-banana-3",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "gemini-nano-banana-3",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "gpt-image-2": {
+                  "summary": "gpt-image-2",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "gpt-image-2",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "gpt-image-2.5-sunburst": {
+                  "summary": "gpt-image-2.5-sunburst",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "gpt-image-2.5-sunburst",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "gpt-image-2.6-sunburst": {
+                  "summary": "gpt-image-2.6-sunburst",
+                  "value": {
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "gpt-image-2.6-sunburst",
+                    "output_compression": 90,
+                    "output_format": "webp",
+                    "prompt": "Change the sail to red",
+                    "quality": "high"
+                  }
+                },
+                "grok-imagine": {
+                  "summary": "grok-imagine",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "grok-imagine",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "grok-imagine-2": {
+                  "summary": "grok-imagine-2",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "grok-imagine-2",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "grok-imagine-2-low": {
+                  "summary": "grok-imagine-2-low",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "grok-imagine-2-low",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "qwen": {
+                  "summary": "qwen",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "qwen",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "seedream-5": {
+                  "summary": "seedream-5",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "seedream-5",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "seedream-5-flash": {
+                  "summary": "seedream-5-flash",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "seedream-5-flash",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "seedream-5-pro": {
+                  "summary": "seedream-5-pro",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "seedream-5-pro",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "seedream-5.5": {
+                  "summary": "seedream-5.5",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "seedream-5.5",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "wan2.7": {
+                  "summary": "wan2.7",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "wan2.7",
+                    "prompt": "Change the sail to red"
+                  }
+                },
+                "wan2.7-pro": {
+                  "summary": "wan2.7-pro",
+                  "value": {
+                    "image_size": "square",
+                    "image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "model": "wan2.7-pro",
+                    "prompt": "Change the sail to red"
+                  }
+                }
+              },
               "schema": {
                 "discriminator": {
                   "mapping": {
                     "flux2": "#/components/schemas/Flux2ImageEditRequest",
                     "flux3": "#/components/schemas/Flux3ImageEditRequest",
+                    "flux3.1": "#/components/schemas/Flux31ImageEditRequest",
                     "gemini-3-pro": "#/components/schemas/GeminiImageEditRequest",
                     "gemini-3.1-flash": "#/components/schemas/GeminiImageEditRequest",
                     "gemini-3.1-flash-lite": "#/components/schemas/GeminiFlashLiteImageEditRequest",
@@ -7379,6 +7979,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/Flux3ImageEditRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Flux31ImageEditRequest"
                   },
                   {
                     "$ref": "#/components/schemas/GrokImageEditRequest"
@@ -7450,7 +8053,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Image Edit",
+        "summary": "Edit an image",
         "tags": [
           "imgen"
         ]
@@ -7584,6 +8187,7 @@
     },
     "/v1/image_generate": {
       "post": {
+        "description": "Send a `prompt` describing the image. Choose a `model` below to see which settings you can add.\nThe default `image_size` is `square`.\n\n| Model | `resolution` | Additional options and limits |\n| --- | --- | --- |\n| `krea2` | 1k, 2k | `quality` low or medium, `lora_url` |\n| `flux2` | 1k, 2k, 3k, 4k | Optional `style` transparent allows `image_url` |\n| `flux3` | 1k, 2k, 4k | — |\n| `flux3.1` | 1k, 1.5k, 2k, 3k, 4k | `quality` fast or high |\n| `gemini-3.1-flash`, `gemini-nano-banana-2.1`, `gemini-3-pro` | 1k, 2k, 4k | — |\n| `gemini-3.1-flash-lite` | 1k | — |\n| `gemini-nano-banana-3` | 1k, 2k, 4k, 8k | — |\n| `gpt-image-2` | 1k, 2k, 3k | `quality` low, medium, high |\n| `gpt-image-2.5-sunburst` | 1k, 2k, 3k | `quality` low, medium, high, xhigh, max |\n| `gpt-image-2.6-sunburst` | 1k, 2k, 3k | Same quality levels as 2.5, plus output options below |\n| `grok-imagine`, `grok-imagine-2`, `grok-imagine-2-low` | 1k, 2k | No 5:4 or 4:5 |\n| `seedream-5` | 2k, 3k, 4k | — |\n| `seedream-5-pro`, `seedream-5-flash` | 1k, 2k | — |\n| `seedream-5.5` | 1k, 1.5k, 2k | — |\n| `wan2.7` | 1k, 2k | — |\n| `wan2.7-pro` | 1k, 2k, 4k | — |\n| `recraftv4_1_vector`, `recraftv4_1_pro_vector` | — | `controls.colors` and `controls.background_color` |\n\n### Size and format\n\n- `image_size` selects the shape. Use `square` or combine `portrait_` or `landscape_` with\n  `3_2`, `4_3`, `5_4` or `16_9`, for example `portrait_4_3`.\n- GPT Image at `3k` accepts only `square`, `portrait_5_4` and `landscape_5_4`.\n- All models accept optional `seed` (default `-1`) and `callback_url` for task notifications.\n\n### GPT Image 2.6 Sunburst\n\n- `complexity` controls planning independently of `quality`. Choose `low`, `medium` or `high`.\n- `output_format` defaults to `png`. Only `jpeg` and `webp` accept `output_compression` (0–100).\n- For `gif`, omit `resolution` and `image_size`. Set `frame_count` (2–16, default 9)\n  and `frame_duration_ms` (20–2000, default 200) to control the animation.\n- Generation also supports `output_format` set to `svg`.\n\nSelect a model under **Request body → Examples**. Replace sample URLs and task IDs with your own values.",
         "operationId": "generate_v1_image_generate_post",
         "parameters": [
           {
@@ -7602,11 +8206,255 @@
         "requestBody": {
           "content": {
             "application/json": {
+              "examples": {
+                "flux2": {
+                  "summary": "flux2",
+                  "value": {
+                    "image_size": "square",
+                    "model": "flux2",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "flux3": {
+                  "summary": "flux3",
+                  "value": {
+                    "image_size": "square",
+                    "model": "flux3",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "flux3.1": {
+                  "summary": "flux3.1",
+                  "value": {
+                    "model": "flux3.1",
+                    "prompt": "A red sailboat on a calm lake",
+                    "quality": "high",
+                    "resolution": "2k"
+                  }
+                },
+                "gemini-3-pro": {
+                  "summary": "gemini-3-pro",
+                  "value": {
+                    "image_size": "square",
+                    "model": "gemini-3-pro",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "gemini-3.1-flash": {
+                  "summary": "gemini-3.1-flash",
+                  "value": {
+                    "image_size": "square",
+                    "model": "gemini-3.1-flash",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "gemini-3.1-flash-lite": {
+                  "summary": "gemini-3.1-flash-lite",
+                  "value": {
+                    "image_size": "square",
+                    "model": "gemini-3.1-flash-lite",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "gemini-nano-banana-2.1": {
+                  "summary": "gemini-nano-banana-2.1",
+                  "value": {
+                    "image_size": "square",
+                    "model": "gemini-nano-banana-2.1",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "gemini-nano-banana-3": {
+                  "summary": "gemini-nano-banana-3",
+                  "value": {
+                    "image_size": "square",
+                    "model": "gemini-nano-banana-3",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "gpt-image-2": {
+                  "summary": "gpt-image-2",
+                  "value": {
+                    "image_size": "square",
+                    "model": "gpt-image-2",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "gpt-image-2.5-sunburst": {
+                  "summary": "gpt-image-2.5-sunburst",
+                  "value": {
+                    "image_size": "square",
+                    "model": "gpt-image-2.5-sunburst",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "gpt-image-2.6-sunburst": {
+                  "summary": "gpt-image-2.6-sunburst",
+                  "value": {
+                    "model": "gpt-image-2.6-sunburst",
+                    "output_compression": 90,
+                    "output_format": "webp",
+                    "prompt": "A red sailboat on a calm lake",
+                    "quality": "high"
+                  }
+                },
+                "grok-imagine": {
+                  "summary": "grok-imagine",
+                  "value": {
+                    "image_size": "square",
+                    "model": "grok-imagine",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "grok-imagine-2": {
+                  "summary": "grok-imagine-2",
+                  "value": {
+                    "image_size": "square",
+                    "model": "grok-imagine-2",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "grok-imagine-2-low": {
+                  "summary": "grok-imagine-2-low",
+                  "value": {
+                    "image_size": "square",
+                    "model": "grok-imagine-2-low",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "krea2": {
+                  "summary": "krea2",
+                  "value": {
+                    "image_size": "square",
+                    "model": "krea2",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "recraftv4_1_pro_vector": {
+                  "summary": "recraftv4_1_pro_vector",
+                  "value": {
+                    "controls": {
+                      "background_color": {
+                        "rgb": [
+                          255,
+                          255,
+                          255
+                        ]
+                      },
+                      "colors": [
+                        {
+                          "rgb": [
+                            220,
+                            48,
+                            48
+                          ],
+                          "weight": 0.4
+                        },
+                        {
+                          "rgb": [
+                            35,
+                            99,
+                            235
+                          ],
+                          "weight": 0.6
+                        }
+                      ]
+                    },
+                    "image_size": "square",
+                    "model": "recraftv4_1_pro_vector",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "recraftv4_1_vector": {
+                  "summary": "recraftv4_1_vector",
+                  "value": {
+                    "controls": {
+                      "background_color": {
+                        "rgb": [
+                          255,
+                          255,
+                          255
+                        ]
+                      },
+                      "colors": [
+                        {
+                          "rgb": [
+                            220,
+                            48,
+                            48
+                          ],
+                          "weight": 0.4
+                        },
+                        {
+                          "rgb": [
+                            35,
+                            99,
+                            235
+                          ],
+                          "weight": 0.6
+                        }
+                      ]
+                    },
+                    "image_size": "square",
+                    "model": "recraftv4_1_vector",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "seedream-5": {
+                  "summary": "seedream-5",
+                  "value": {
+                    "image_size": "square",
+                    "model": "seedream-5",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "seedream-5-flash": {
+                  "summary": "seedream-5-flash",
+                  "value": {
+                    "image_size": "square",
+                    "model": "seedream-5-flash",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "seedream-5-pro": {
+                  "summary": "seedream-5-pro",
+                  "value": {
+                    "image_size": "square",
+                    "model": "seedream-5-pro",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "seedream-5.5": {
+                  "summary": "seedream-5.5",
+                  "value": {
+                    "image_size": "square",
+                    "model": "seedream-5.5",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "wan2.7": {
+                  "summary": "wan2.7",
+                  "value": {
+                    "image_size": "square",
+                    "model": "wan2.7",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                },
+                "wan2.7-pro": {
+                  "summary": "wan2.7-pro",
+                  "value": {
+                    "image_size": "square",
+                    "model": "wan2.7-pro",
+                    "prompt": "A red sailboat on a calm lake"
+                  }
+                }
+              },
               "schema": {
                 "discriminator": {
                   "mapping": {
                     "flux2": "#/components/schemas/Flux2ImageGenerateRequest",
                     "flux3": "#/components/schemas/Flux3ImageGenerateRequest",
+                    "flux3.1": "#/components/schemas/Flux31ImageGenerateRequest",
                     "gemini-3-pro": "#/components/schemas/GeminiImageGenerateRequest",
                     "gemini-3.1-flash": "#/components/schemas/GeminiImageGenerateRequest",
                     "gemini-3.1-flash-lite": "#/components/schemas/GeminiFlashLiteImageGenerateRequest",
@@ -7639,6 +8487,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/Flux3ImageGenerateRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Flux31ImageGenerateRequest"
                   },
                   {
                     "$ref": "#/components/schemas/GrokImageGenerateRequest"
@@ -7716,7 +8567,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Generate",
+        "summary": "Generate an image",
         "tags": [
           "imgen"
         ]
@@ -9152,6 +10003,7 @@
     },
     "/v1/video_edit": {
       "post": {
+        "description": "Send `model`, a `prompt` describing the change (optional for Aleph), and one source.\nUse `video_url` or `video_from_task_id` (the UUID of your completed video task).\nGemini Omni requires a task from the same model. All models accept `callback_url`.\n\n**References** guide the edit alongside the source. Wan 2.7, Kling 4 and FLUX 3.1 use\n`reference_image_urls`. Seedance accepts image, video and audio items in `content`.\nKling 3 Omni accepts image items in `content`. Supply the source video only once.\n\nSet `duration` in whole seconds. It defaults to 5 where a range is shown, except for FLUX.\nUse `aspect_ratio` with Seedance, Wan, Kling 3 Omni, FLUX 3.1 or FLUX 3 continuation.\n\n| Model | `duration` (s) | `resolution` | Additional options and limits |\n| --- | --- | --- | --- |\n| `wan2.7` | 2–10 | 720p, 1080p | `reference_image_urls` (up to 3), `seed` |\n| `aleph2` | Source (2–30) | Source up to 1080p | `keyframes`, `target_aspect_ratio`, `public_figure_threshold`, `seed` |\n| `flux3` | Source or 5–15 | Source or 720p, 1080p | See continuation rules below |\n| `flux3.1` | 5–20 required | 720p, 1080p, 2k, 4k | `quality` fast or high, up to 7 references |\n| `gemini-omni-1.2-flash` | Source | 720p, 1080p, 4k | `video_from_task_id` only |\n| `kling-3-omni` | 3–10 | 720p, 1080p | Up to 4 images in `content`, `generate_audio` must be false |\n| `kling-4` | 3–30 | 720p, 1080p, 4k | Up to 10 images in `reference_image_urls` |\n| `seedance2` | 4–15 | 480p, 720p, 1080p, 4k | Up to 9 images, 1 source video and 3 audio clips. `content`, `generate_audio`, `seed` |\n| `seedance2-mini` | 4–15 | 480p, 720p | Up to 9 images, 1 source video and 3 audio clips. `content`, `generate_audio`, `seed` |\n| `seedance2.5` | 4–30 | 480p, 720p, 1080p | Up to 30 images, 1 source video and 10 audio clips. `content`, `generate_audio`, `seed`, drafts |\n\n### Source and mode rules\n\n- **FLUX 3** edits the source when you omit `duration`, `resolution`, `aspect_ratio` and `generate_audio`.\n  To extend a 1–4 second clip, set `duration` to 5–15 seconds. The other three controls then become available.\n- **FLUX 3.1** accepts `reference_image_urls`, `reference_video_urls` and `reference_audio_urls` (7 total).\n- **Aleph 2** accepts up to 5 keyframes. Each needs `image_url` and either `seconds` or `at` (0–1).\n  If using `range`, include it on every keyframe and omit `target_aspect_ratio`.\n- **Kling 3 Omni and Seedance** can take a video inside `content` instead of a top-level source.\n  Kling requires one video. Seedance also accepts images alone, and 2.5 accepts audio alone.\n\n### Aspect ratios\n\n- **Seedance** accepts `16:9`, `9:16`, `1:1`, `4:3`, `3:4` and `21:9`.\n- **Wan 2.7** accepts the same ratios except `21:9`.\n- **FLUX 3** accepts all six Seedance ratios plus `2:1`. **FLUX 3.1** also accepts `9:21` and `auto`.\n- **Kling 3 Omni** accepts `16:9`, `9:16` and `1:1`.\n\n### Seedance 2.5 drafts\n\nSend `draft: true` with `480p` to preview. To finalize at `1080p`, send only `model` and\n`draft_from_task_id` with the draft task UUID. You may also include `callback_url` and `resolution`.\n\nSelect a model under **Request body → Examples**. Replace sample URLs and task IDs with your own values.",
         "operationId": "edit_video_v1_video_edit_post",
         "parameters": [
           {
@@ -9170,11 +10022,190 @@
         "requestBody": {
           "content": {
             "application/json": {
+              "examples": {
+                "aleph2": {
+                  "summary": "aleph2",
+                  "value": {
+                    "keyframes": [
+                      {
+                        "at": 0.5,
+                        "image_url": "https://example.com/photo.jpg"
+                      }
+                    ],
+                    "model": "aleph2",
+                    "prompt": "Change the scene to sunset",
+                    "video_url": "https://example.com/clip.mp4"
+                  }
+                },
+                "flux3": {
+                  "summary": "flux3",
+                  "value": {
+                    "model": "flux3",
+                    "prompt": "Change the scene to sunset",
+                    "video_url": "https://example.com/clip.mp4"
+                  }
+                },
+                "flux3.1": {
+                  "summary": "flux3.1",
+                  "value": {
+                    "duration": 5,
+                    "model": "flux3.1",
+                    "prompt": "Change the scene to sunset",
+                    "reference_audio_urls": [
+                      "https://example.com/waves.mp3"
+                    ],
+                    "reference_image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "reference_video_urls": [
+                      "https://example.com/motion.mp4"
+                    ],
+                    "video_url": "https://example.com/clip.mp4"
+                  }
+                },
+                "gemini-omni-1.2-flash": {
+                  "summary": "gemini-omni-1.2-flash",
+                  "value": {
+                    "model": "gemini-omni-1.2-flash",
+                    "prompt": "Change the scene to sunset",
+                    "video_from_task_id": "123e4567-e89b-42d3-a456-426614174000"
+                  }
+                },
+                "kling-3-omni": {
+                  "summary": "kling-3-omni",
+                  "value": {
+                    "content": [
+                      {
+                        "image_url": {
+                          "url": "https://example.com/photo.jpg"
+                        },
+                        "type": "image_url"
+                      }
+                    ],
+                    "model": "kling-3-omni",
+                    "prompt": "Change the scene to sunset",
+                    "video_url": "https://example.com/clip.mp4"
+                  }
+                },
+                "kling-4": {
+                  "summary": "kling-4",
+                  "value": {
+                    "model": "kling-4",
+                    "prompt": "Change the scene to sunset",
+                    "reference_image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "video_url": "https://example.com/clip.mp4"
+                  }
+                },
+                "seedance2": {
+                  "summary": "seedance2",
+                  "value": {
+                    "content": [
+                      {
+                        "role": "reference_video",
+                        "type": "video_url",
+                        "video_url": {
+                          "url": "https://example.com/clip.mp4"
+                        }
+                      },
+                      {
+                        "image_url": {
+                          "url": "https://example.com/photo.jpg"
+                        },
+                        "role": "reference_image",
+                        "type": "image_url"
+                      },
+                      {
+                        "audio_url": {
+                          "url": "https://example.com/waves.mp3"
+                        },
+                        "role": "reference_audio",
+                        "type": "audio_url"
+                      }
+                    ],
+                    "model": "seedance2",
+                    "prompt": "Change the scene to sunset"
+                  }
+                },
+                "seedance2-mini": {
+                  "summary": "seedance2-mini",
+                  "value": {
+                    "content": [
+                      {
+                        "role": "reference_video",
+                        "type": "video_url",
+                        "video_url": {
+                          "url": "https://example.com/clip.mp4"
+                        }
+                      },
+                      {
+                        "image_url": {
+                          "url": "https://example.com/photo.jpg"
+                        },
+                        "role": "reference_image",
+                        "type": "image_url"
+                      },
+                      {
+                        "audio_url": {
+                          "url": "https://example.com/waves.mp3"
+                        },
+                        "role": "reference_audio",
+                        "type": "audio_url"
+                      }
+                    ],
+                    "model": "seedance2-mini",
+                    "prompt": "Change the scene to sunset"
+                  }
+                },
+                "seedance2.5": {
+                  "summary": "seedance2.5",
+                  "value": {
+                    "content": [
+                      {
+                        "role": "reference_video",
+                        "type": "video_url",
+                        "video_url": {
+                          "url": "https://example.com/clip.mp4"
+                        }
+                      },
+                      {
+                        "image_url": {
+                          "url": "https://example.com/photo.jpg"
+                        },
+                        "role": "reference_image",
+                        "type": "image_url"
+                      },
+                      {
+                        "audio_url": {
+                          "url": "https://example.com/waves.mp3"
+                        },
+                        "role": "reference_audio",
+                        "type": "audio_url"
+                      }
+                    ],
+                    "model": "seedance2.5",
+                    "prompt": "Change the scene to sunset"
+                  }
+                },
+                "wan2.7": {
+                  "summary": "wan2.7",
+                  "value": {
+                    "model": "wan2.7",
+                    "prompt": "Change the scene to sunset",
+                    "reference_image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "video_url": "https://example.com/clip.mp4"
+                  }
+                }
+              },
               "schema": {
                 "discriminator": {
                   "mapping": {
                     "aleph2": "#/components/schemas/Aleph2VideoEditRequest",
                     "flux3": "#/components/schemas/Flux3VideoEditRequest",
+                    "flux3.1": "#/components/schemas/Flux31VideoEditRequest",
                     "gemini-omni-1.1-flash": "#/components/schemas/OmniVideoEditRequest",
                     "gemini-omni-1.2-flash": "#/components/schemas/OmniVideoEditRequest",
                     "kling-3-omni": "#/components/schemas/KlingV3OmniVideoEditRequest",
@@ -9204,6 +10235,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/Flux3VideoEditRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Flux31VideoEditRequest"
                   },
                   {
                     "$ref": "#/components/schemas/OmniVideoEditRequest"
@@ -9245,7 +10279,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Edit Video",
+        "summary": "Edit or extend a video",
         "tags": [
           "imgen"
         ]
@@ -9253,6 +10287,7 @@
     },
     "/v1/video_generate": {
       "post": {
+        "description": "Send `model` and `prompt`. With `happywan`, media can replace the prompt.\nSet `duration` in whole seconds. It defaults to 5 seconds for most models and 8 for Gemini Omni.\nAll models accept `aspect_ratio` and an optional `callback_url`.\n\n**Frames** use `image_url` for the first frame and `image_last_url` for the last.\n**References** use arrays named `reference_image_urls`, `reference_video_urls` and\n`reference_audio_urls` where supported. Seedance uses `content` with role `reference_image`.\nChoose frames or references per request.\n\n| Model | `duration` (s) | `resolution` | Inputs and controls |\n| --- | --- | --- | --- |\n| `ltx23` | 1–10 required | 360p, 480p, 720p | Up to 2 frames, no references, `seed` |\n| `minimax-h3`, `minimax-h3-turbo` | 3–15 required | 768p | Frames or references (9 images, 3 videos, 3 audio), `seed` |\n| `flux3` | 5–20 | 720p, 1080p | Up to 2 frames, no references, `generate_audio` |\n| `flux3.1` | 5–20 | 720p, 1080p, 2k, 4k | First frame or 8 total image/video/audio references, `quality` fast or high |\n| `gemini-omni-1.2-flash` | 3–15 | 720p, 1080p, 4k | Frames (max 10 s with last frame) or 6 reference images |\n| `grok-imagine` | 1–15 required | 480p, 720p | Optional `image_url` |\n| `grok-imagine-1.5` | 1–15 required | 480p, 720p, 1080p | **Required** `image_url` |\n| `kling-3`, `kling-3-omni` | 3–15 | 720p, 1080p, 4k | Text only, `generate_audio` |\n| `kling-3-turbo` | 3–15 | 720p, 1080p | Text only, `generate_audio` must be false |\n| `kling-4` | 3–30 | 720p, 1080p, 4k | Up to 2 frames, no references |\n| `seedance2` | 4–15 | 480p, 720p, 1080p, 4k | Up to 9 images or 2 frames. `content`, `generate_audio`, `seed` |\n| `seedance2-mini` | 4–15 | 480p, 720p | Up to 9 images or 2 frames. `content`, `generate_audio`, `seed` |\n| `seedance2.5` | 4–30 | 480p, 720p, 1080p | Up to 30 images or 2 frames. `content`, `generate_audio`, `seed`, drafts |\n| `wan2.7` | 2–15 | 720p, 1080p | Frames or 5 total references (up to 3 videos, max 10 s with video), `seed` |\n| `wan3.0` | 2–30 | 480p, 720p, 1080p | Frames or references (10 images, 5 videos), `generate_audio`, `seed` |\n| `happywan` | 2–45 | 480p, 720p, 1080p | Frames or references (50 images, 10 videos, 10 audio), `generate_audio` |\n\n### Seedance images\n\nUse the `content` array. Send one `first_frame` and an optional `last_frame`, or use only\n`reference_image` items (up to 9 for Seedance 2 and Mini, 30 for 2.5).\n\n### Aspect ratios\n\n- **Seedance** accepts `16:9`, `9:16`, `1:1`, `4:3`, `3:4` and `21:9`.\n- **Wan 2.7** accepts the same ratios except `21:9`.\n- **FLUX 3** accepts all six Seedance ratios plus `2:1`. **FLUX 3.1** also accepts `9:21` and `auto`.\n- **Wan 3.0** adds `adaptive` to Wan 2.7. **HappyWan** also supports `21:9`.\n- **Gemini Omni** accepts `16:9` and `9:16`. **LTX, Grok and Kling** also accept `1:1`.\n  **Kling 4** additionally supports `21:9`.\n- **MiniMax** accepts `7:4`, `4:7` and `1:1`.\n\n### Seedance 2.5 drafts\n\nSend `draft: true` with `480p` to preview. To finalize at `1080p`, send only `model` and\n`draft_from_task_id` with the draft task UUID. You may also include `callback_url` and `resolution`.\n\nSelect a model under **Request body → Examples**. Replace sample URLs and task IDs with your own values.",
         "operationId": "generate_video_v1_video_generate_post",
         "parameters": [
           {
@@ -9271,10 +10306,237 @@
         "requestBody": {
           "content": {
             "application/json": {
+              "examples": {
+                "flux3": {
+                  "summary": "flux3",
+                  "value": {
+                    "duration": 5,
+                    "model": "flux3",
+                    "prompt": "A sailboat glides across the lake at sunset"
+                  }
+                },
+                "flux3.1": {
+                  "summary": "flux3.1",
+                  "value": {
+                    "duration": 5,
+                    "model": "flux3.1",
+                    "prompt": "A sailboat glides across the lake at sunset",
+                    "reference_audio_urls": [
+                      "https://example.com/waves.mp3"
+                    ],
+                    "reference_image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "reference_video_urls": [
+                      "https://example.com/clip.mp4"
+                    ]
+                  }
+                },
+                "gemini-omni-1.2-flash": {
+                  "summary": "gemini-omni-1.2-flash",
+                  "value": {
+                    "duration": 5,
+                    "model": "gemini-omni-1.2-flash",
+                    "prompt": "A sailboat glides across the lake at sunset",
+                    "reference_image_urls": [
+                      "https://example.com/photo.jpg"
+                    ]
+                  }
+                },
+                "grok-imagine": {
+                  "summary": "grok-imagine",
+                  "value": {
+                    "duration": 5,
+                    "image_url": "https://example.com/photo.jpg",
+                    "model": "grok-imagine",
+                    "prompt": "A sailboat glides across the lake at sunset"
+                  }
+                },
+                "grok-imagine-1.5": {
+                  "summary": "grok-imagine-1.5",
+                  "value": {
+                    "duration": 5,
+                    "image_url": "https://example.com/photo.jpg",
+                    "model": "grok-imagine-1.5",
+                    "prompt": "A sailboat glides across the lake at sunset"
+                  }
+                },
+                "happywan": {
+                  "summary": "happywan",
+                  "value": {
+                    "duration": 5,
+                    "model": "happywan",
+                    "prompt": "A sailboat glides across the lake at sunset",
+                    "reference_audio_urls": [
+                      "https://example.com/waves.mp3"
+                    ],
+                    "reference_image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "reference_video_urls": [
+                      "https://example.com/clip.mp4"
+                    ]
+                  }
+                },
+                "kling-3": {
+                  "summary": "kling-3",
+                  "value": {
+                    "duration": 5,
+                    "model": "kling-3",
+                    "prompt": "A sailboat glides across the lake at sunset"
+                  }
+                },
+                "kling-3-omni": {
+                  "summary": "kling-3-omni",
+                  "value": {
+                    "duration": 5,
+                    "model": "kling-3-omni",
+                    "prompt": "A sailboat glides across the lake at sunset"
+                  }
+                },
+                "kling-3-turbo": {
+                  "summary": "kling-3-turbo",
+                  "value": {
+                    "duration": 5,
+                    "model": "kling-3-turbo",
+                    "prompt": "A sailboat glides across the lake at sunset"
+                  }
+                },
+                "kling-4": {
+                  "summary": "kling-4",
+                  "value": {
+                    "duration": 5,
+                    "model": "kling-4",
+                    "prompt": "A sailboat glides across the lake at sunset"
+                  }
+                },
+                "ltx23": {
+                  "summary": "ltx23",
+                  "value": {
+                    "duration": 5,
+                    "model": "ltx23",
+                    "prompt": "A sailboat glides across the lake at sunset"
+                  }
+                },
+                "minimax-h3": {
+                  "summary": "minimax-h3",
+                  "value": {
+                    "duration": 5,
+                    "model": "minimax-h3",
+                    "prompt": "A sailboat glides across the lake at sunset",
+                    "reference_audio_urls": [
+                      "https://example.com/waves.mp3"
+                    ],
+                    "reference_image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "reference_video_urls": [
+                      "https://example.com/clip.mp4"
+                    ]
+                  }
+                },
+                "minimax-h3-turbo": {
+                  "summary": "minimax-h3-turbo",
+                  "value": {
+                    "duration": 5,
+                    "model": "minimax-h3-turbo",
+                    "prompt": "A sailboat glides across the lake at sunset",
+                    "reference_audio_urls": [
+                      "https://example.com/waves.mp3"
+                    ],
+                    "reference_image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "reference_video_urls": [
+                      "https://example.com/clip.mp4"
+                    ]
+                  }
+                },
+                "seedance2": {
+                  "summary": "seedance2",
+                  "value": {
+                    "content": [
+                      {
+                        "image_url": {
+                          "url": "https://example.com/photo.jpg"
+                        },
+                        "role": "reference_image",
+                        "type": "image_url"
+                      }
+                    ],
+                    "duration": 5,
+                    "model": "seedance2",
+                    "prompt": "A sailboat glides across the lake at sunset"
+                  }
+                },
+                "seedance2-mini": {
+                  "summary": "seedance2-mini",
+                  "value": {
+                    "content": [
+                      {
+                        "image_url": {
+                          "url": "https://example.com/photo.jpg"
+                        },
+                        "role": "reference_image",
+                        "type": "image_url"
+                      }
+                    ],
+                    "duration": 5,
+                    "model": "seedance2-mini",
+                    "prompt": "A sailboat glides across the lake at sunset"
+                  }
+                },
+                "seedance2.5": {
+                  "summary": "seedance2.5",
+                  "value": {
+                    "content": [
+                      {
+                        "image_url": {
+                          "url": "https://example.com/photo.jpg"
+                        },
+                        "role": "reference_image",
+                        "type": "image_url"
+                      }
+                    ],
+                    "duration": 5,
+                    "model": "seedance2.5",
+                    "prompt": "A sailboat glides across the lake at sunset"
+                  }
+                },
+                "wan2.7": {
+                  "summary": "wan2.7",
+                  "value": {
+                    "duration": 5,
+                    "model": "wan2.7",
+                    "prompt": "A sailboat glides across the lake at sunset",
+                    "reference_image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "reference_video_urls": [
+                      "https://example.com/clip.mp4"
+                    ]
+                  }
+                },
+                "wan3.0": {
+                  "summary": "wan3.0",
+                  "value": {
+                    "duration": 5,
+                    "model": "wan3.0",
+                    "prompt": "A sailboat glides across the lake at sunset",
+                    "reference_image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "reference_video_urls": [
+                      "https://example.com/clip.mp4"
+                    ]
+                  }
+                }
+              },
               "schema": {
                 "discriminator": {
                   "mapping": {
                     "flux3": "#/components/schemas/Flux3VideoGenRequest",
+                    "flux3.1": "#/components/schemas/Flux31VideoGenRequest",
                     "gemini-omni-1.1-flash": "#/components/schemas/OmniVideoGenRequest",
                     "gemini-omni-1.2-flash": "#/components/schemas/OmniVideoGenRequest",
                     "grok-imagine": "#/components/schemas/GrokVideoGenRequest",
@@ -9313,6 +10575,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/Flux3VideoGenRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Flux31VideoGenRequest"
                   },
                   {
                     "$ref": "#/components/schemas/Seedance2VideoGenRequest"
@@ -9375,7 +10640,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Generate Video",
+        "summary": "Generate a video",
         "tags": [
           "imgen"
         ]

@@ -60,6 +60,7 @@ from ..schemas import (
     VideoEditRequest,
     VideoGenerateRequest,
     VideoGenerateModel,
+    VideoSoundtrackPayload,
     VideoUpscalePayload,
     normalize_grok_model,
     normalize_image_generate_model,
@@ -398,6 +399,8 @@ def fallback_extension_for_endpoint(path: str) -> str:
     lowered = path.lower()
     if lowered == "/v1/image_vectorize":
         return ".svg"
+    if lowered == "/v1/video_soundtrack":
+        return ".wav"
     if "transcribe" in lowered or "asr" in lowered:
         return ".txt"
     if "video" in lowered or "lipsync" in lowered:
@@ -427,6 +430,9 @@ class _VideoEditInputs:
     public_figure_threshold: str | None
     draft: bool | None
     draft_from_task_id: str | None
+    quality: str | None
+    reference_videos: list[str]
+    reference_audios: list[str]
 
 
 def _serialize_video_payload(validated: BaseModel) -> dict[str, Any]:
@@ -628,6 +634,40 @@ def _build_flux3_video_edit_payload(inputs: _VideoEditInputs) -> dict[str, Any]:
     )
 
 
+def _build_flux31_video_edit_payload(inputs: _VideoEditInputs) -> dict[str, Any]:
+    _reject_video_edit_options(
+        inputs.model,
+        {
+            "seed": inputs.seed,
+            "generate_audio": inputs.generate_audio,
+            "keyframe": inputs.keyframes,
+            "public_figure_threshold": inputs.public_figure_threshold,
+        },
+    )
+    audio_references = [inputs.audio] if inputs.audio else []
+    return _validated_video_edit_payload(
+        {
+            "prompt": inputs.prompt,
+            "model": inputs.model,
+            "video_from_task_id": inputs.task_id,
+            "video_url": media_value(inputs.video) if inputs.video else None,
+            "duration": inputs.duration,
+            "resolution": inputs.resolution,
+            "aspect_ratio": inputs.aspect_ratio,
+            "quality": inputs.quality,
+            "reference_image_urls": [media_value(value) for value in inputs.images],
+            "reference_video_urls": [
+                media_value(value) for value in inputs.reference_videos
+            ],
+            "reference_audio_urls": [
+                media_value(value)
+                for value in [*audio_references, *inputs.reference_audios]
+            ],
+            "callback_url": inputs.callback_url,
+        }
+    )
+
+
 def _parse_aleph_keyframe(value: str) -> dict[str, Any]:
     try:
         keyframe = json.loads(value)
@@ -704,6 +744,7 @@ _VIDEO_EDIT_BUILDERS: dict[str, Callable[[_VideoEditInputs], dict[str, Any]]] = 
     "wan2.7": _build_wan_video_edit_payload,
     "aleph2": _build_aleph_video_edit_payload,
     "flux3": _build_flux3_video_edit_payload,
+    "flux3.1": _build_flux31_video_edit_payload,
 }
 
 
@@ -725,6 +766,9 @@ def build_video_edit_payload(
     draft_from_task_id: str | None = None,
     keyframes: list[str] | None = None,
     public_figure_threshold: str | None = None,
+    quality: str | None = None,
+    reference_videos: list[str] | None = None,
+    reference_audios: list[str] | None = None,
 ) -> dict[str, Any]:
     """Build a model-specific JSON ``video_edit`` payload."""
 
@@ -745,10 +789,22 @@ def build_video_edit_payload(
         public_figure_threshold=public_figure_threshold,
         draft=draft,
         draft_from_task_id=draft_from_task_id,
+        quality=quality,
+        reference_videos=reference_videos or [],
+        reference_audios=reference_audios or [],
     )
     if model not in {"seedance2", "seedance2-mini", "seedance2.5"}:
         _reject_video_edit_options(
             model, {"draft": draft, "draft_from_task_id": draft_from_task_id}
+        )
+    if model != "flux3.1":
+        _reject_video_edit_options(
+            model,
+            {
+                "quality": inputs.quality,
+                "reference_video": inputs.reference_videos,
+                "reference_audio": inputs.reference_audios,
+            },
         )
     builder = _VIDEO_EDIT_BUILDERS.get(model)
     if builder is None:
@@ -1299,6 +1355,7 @@ class ApplicationServices:
         callback_url: str | None = None,
         draft: bool | None = None,
         draft_from_task_id: str | None = None,
+        quality: str | None = None,
         execution: ExecutionOptions,
     ) -> OperationResult:
         payload = build_video_generate_payload(
@@ -1306,6 +1363,7 @@ class ApplicationServices:
             draft_from_task_id=draft_from_task_id,
             prompt=prompt,
             model=model,
+            quality=quality,
             duration=duration,
             resolution=resolution,
             aspect_ratio=aspect_ratio,
@@ -1345,6 +1403,9 @@ class ApplicationServices:
         draft_from_task_id: str | None = None,
         execution: ExecutionOptions,
         task_id: str | None = None,
+        quality: str | None = None,
+        reference_videos: list[str] | None = None,
+        reference_audios: list[str] | None = None,
     ) -> OperationResult:
         payload = build_video_edit_payload(
             draft=draft,
@@ -1352,6 +1413,9 @@ class ApplicationServices:
             prompt=prompt,
             model=model,
             images=images,
+            quality=quality,
+            reference_videos=reference_videos,
+            reference_audios=reference_audios,
             video=video,
             task_id=task_id,
             audio=audio,
@@ -1745,7 +1809,7 @@ class ApplicationServices:
             path = operation.path
             resolved_method = operation.method
         resolved_method = resolved_method or "POST"
-        if path in {"/v1/video_edit", "/v1/video_generate"}:
+        if path in {"/v1/video_edit", "/v1/video_generate", "/v1/video_soundtrack"}:
             normalize_video_edit_content(payload)
         if path == "/v1/image_vectorize" and isinstance(payload.get("image_url"), str):
             payload["image_url"] = media_value(payload["image_url"])
@@ -1805,6 +1869,11 @@ class ApplicationServices:
             # specialized model does not know yet; validate known semantics
             # without rewriting or narrowing their payload.
             _VIDEO_EDIT_ADAPTER.validate_python(payload, extra="ignore")
+        if path == "/v1/video_soundtrack" and payload.get("model", "mmaudio") in (
+            "mmaudio",
+            "mirelo-sfx",
+        ):
+            VideoSoundtrackPayload.model_validate(payload)
         if path == "/v1/chat/completions":
             ChatRequest.model_validate(payload, extra="ignore")
         if resolved_method == "POST" and path in {

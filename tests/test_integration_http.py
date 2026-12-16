@@ -413,6 +413,26 @@ def test_tts_preserves_text_and_rejects_qwen_over_limit(
         ["video", "generate", "x", "--model", "veo-3.1"],
         ["video", "generate", "x", "--model", "kling-2.6"],
         ["video", "generate", "x", "--model", "kling-4", "--generate-audio"],
+        [
+            "video",
+            "generate",
+            "x",
+            "--model",
+            "flux3.1",
+            "--image",
+            "https://img.test/first.png",
+            "--reference-audio",
+            "https://cdn.test/reference.mp3",
+        ],
+        [
+            "video",
+            "edit",
+            "x",
+            "--model",
+            "flux3.1",
+            "--video",
+            "https://cdn.test/source.mp4",
+        ],
         ["video", "edit", "x", "--model", "kling-4"],
         ["video", "edit", "x", "--model", "gemini-omni-1.2-flash"],
         [
@@ -1021,6 +1041,40 @@ def test_generic_run_wait_download(monkeypatch, make_temp_dir):
 
 
 @respx.mock
+def test_mirelo_soundtrack_download_uses_wav(monkeypatch, make_temp_dir):
+    output_dir = make_temp_dir("mirelo-soundtrack")
+    monkeypatch.setenv("EVERYPIXEL_CLIENT_ID", "id")
+    monkeypatch.setenv("EVERYPIXEL_CLIENT_SECRET", "secret")
+    respx.get("https://api.test/v1/openapi.json").respond(200, json=bundled_schema())
+    route = mock_async_post("/v1/video_soundtrack")
+    respx.get("https://api.test/v1/status").respond(
+        200,
+        json={"task_id": "abc", "status": "SUCCESS", "result": "https://cdn.test/out"},
+    )
+    respx.get("https://cdn.test/out").respond(200, content=b"audio")
+    result = runner.invoke(
+        app,
+        [
+            "--base-url",
+            "https://api.test",
+            "-j",
+            "run",
+            "video_soundtrack",
+            "-i",
+            "model=mirelo-sfx",
+            "-i",
+            f"video_url={FIXTURES / 'result-1.mp4'}",
+            "--download",
+            str(output_dir),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    assert request_json(route)["video_url"].startswith("data:video/mp4;base64,")
+    assert (output_dir / "abc.wav").read_bytes() == b"audio"
+
+
+@respx.mock
 def test_generic_run_wait_download_output_json(monkeypatch, make_temp_dir):
     output_dir = make_temp_dir("generic-wait-download-json")
     monkeypatch.setenv("EVERYPIXEL_CLIENT_ID", "id")
@@ -1169,21 +1223,38 @@ def test_wan_image_generate_uses_provider_default_resolution(monkeypatch):
 
 
 @pytest.mark.parametrize("operation", ["generate", "edit"])
+@pytest.mark.parametrize(
+    "model,resolution,quality",
+    [("gemini-nano-banana-3", "8k", None), ("flux3.1", "1.5k", "fast")],
+)
 @respx.mock
-def test_nano_banana_3_accepts_8k(operation, monkeypatch):
+def test_image_provider_resolution_and_quality(
+    operation, model, resolution, quality, monkeypatch
+):
     route = mock_async_post(f"/v1/image_{operation}")
     source = "https://img.test/source.png"
     media = ["--image", source] if operation == "edit" else []
-    model = "gemini-nano-banana-3"
+    options = ["--quality", quality] if quality else []
 
     invoke_json(
-        ["image", operation, "a lake", "--model", model, "--resolution", "8k", *media],
+        [
+            "image",
+            operation,
+            "a lake",
+            "--model",
+            model,
+            "--resolution",
+            resolution,
+            *media,
+            *options,
+        ],
         monkeypatch,
     )
 
     body = request_json(route)
     assert body["model"] == model
-    assert body["resolution"] == "8k"
+    assert body["resolution"] == resolution
+    assert body.get("quality") == quality
     if operation == "edit":
         assert body["image_urls"] == [source]
 
@@ -1892,6 +1963,42 @@ def test_happywan_generation_without_prompt(media, expected, monkeypatch):
         "reference_audio_urls": [],
         "generate_audio": False,
         **expected,
+    }
+
+
+@respx.mock
+def test_flux31_video_generate_uses_provider_controls(monkeypatch):
+    route = mock_async_post("/v1/video_generate")
+    source = "https://example.test/first.png"
+    invoke_json(
+        [
+            "video",
+            "generate",
+            "animate",
+            "--model",
+            "flux3.1",
+            "--image",
+            source,
+            "--quality",
+            "fast",
+            "--resolution",
+            "2k",
+            "--aspect-ratio",
+            "9:21",
+        ],
+        monkeypatch,
+    )
+    assert request_json(route) == {
+        "model": "flux3.1",
+        "prompt": "animate",
+        "image_url": source,
+        "duration": 5,
+        "quality": "fast",
+        "resolution": "2k",
+        "aspect_ratio": "9:21",
+        "reference_image_urls": [],
+        "reference_video_urls": [],
+        "reference_audio_urls": [],
     }
 
 

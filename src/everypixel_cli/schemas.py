@@ -40,6 +40,7 @@ Seedream55Resolution = Literal["1k", "1.5k", "2k"]
 NanoBanana3Resolution = Literal["1k", "2k", "4k", "8k"]
 IMAGE_5_4_SIZES = frozenset({"portrait_5_4", "landscape_5_4"})
 ImageQuality = Literal["low", "medium", "high", "xhigh", "max"]
+Flux31Quality = Literal["fast", "high"]
 DEFAULT_KREA2_QUALITY: Literal["low"] = "low"
 GPTImageModel = Literal[
     "gpt-image-2", "gpt-image-2.5-sunburst", "gpt-image-2.6-sunburst"
@@ -47,6 +48,7 @@ GPTImageModel = Literal[
 RasterImageGenerateModel = Literal[
     GPTImageModel,
     "flux3",
+    "flux3.1",
     "krea2",
     "wan2.7",
     "wan2.7-pro",
@@ -68,6 +70,7 @@ RasterImageGenerateModel = Literal[
 ImageEditModel = Literal[
     GPTImageModel,
     "flux3",
+    "flux3.1",
     "flux2",
     "qwen",
     "wan2.7",
@@ -148,8 +151,12 @@ def normalize_image_quality(value: Any, *, allow_krea2: bool = False) -> Any:
     if allow_krea2 and model == "krea2":
         value.setdefault("quality", DEFAULT_KREA2_QUALITY)
         return value
-    if "quality" in value:
-        models = "GPT Image and Krea 2" if allow_krea2 else "GPT Image"
+    if "quality" in value and model != "flux3.1":
+        models = (
+            "GPT Image, FLUX 3.1, and Krea 2"
+            if allow_krea2
+            else "GPT Image and FLUX 3.1"
+        )
         raise ValueError(f"quality is supported only by {models} models")
     return value
 
@@ -283,6 +290,21 @@ class Flux3ImageGeneratePayload(_TextOnlyImageGenerateRequest):
 class Flux3ImageEditPayload(_ImageEditRequest):
     model: Literal["flux3"] = "flux3"
     resolution: Literal["1k", "2k", "4k"] = "1k"
+    image_urls: list[str] = Field(min_length=1, max_length=10)
+
+
+class _Flux31ImageSettings(_ImageRequest):
+    prompt: str = Field(min_length=1)
+    quality: Flux31Quality = "high"
+    resolution: Literal["1k", "1.5k", "2k", "3k", "4k"] = "1k"
+
+
+class Flux31ImageGeneratePayload(_Flux31ImageSettings, _TextOnlyImageGenerateRequest):
+    model: Literal["flux3.1"]
+
+
+class Flux31ImageEditPayload(_Flux31ImageSettings, _ImageEditRequest):
+    model: Literal["flux3.1"]
     image_urls: list[str] = Field(min_length=1, max_length=10)
 
 
@@ -515,6 +537,7 @@ ImageGeneratePayload = Annotated[
     Krea2ImageGeneratePayload
     | Flux2ImageGeneratePayload
     | Flux3ImageGeneratePayload
+    | Flux31ImageGeneratePayload
     | GrokImageGeneratePayload
     | GeminiImageGeneratePayload
     | NanoBanana3ImageGeneratePayload
@@ -535,6 +558,7 @@ ImageEditPayload = Annotated[
     Flux2ImageEditPayload
     | QwenImageEditPayload
     | Flux3ImageEditPayload
+    | Flux31ImageEditPayload
     | GrokImageEditPayload
     | GeminiImageEditPayload
     | NanoBanana3ImageEditPayload
@@ -678,6 +702,7 @@ VideoGenerateModel = Literal[
     "grok-imagine",
     "grok-imagine-1.5",
     "flux3",
+    "flux3.1",
     "gemini-omni-1.1-flash",
     "gemini-omni-1.2-flash",
     "seedance2",
@@ -702,9 +727,10 @@ VideoEditModel = Literal[
     "wan2.7",
     "aleph2",
     "flux3",
+    "flux3.1",
 ]
-VideoGenerateResolution = Literal["360p", "480p", "720p", "768p", "1080p", "4k"]
-VideoEditResolution = Literal["480p", "720p", "1080p", "4k"]
+VideoGenerateResolution = Literal["360p", "480p", "720p", "768p", "1080p", "2k", "4k"]
+VideoEditResolution = Literal["480p", "720p", "1080p", "2k", "4k"]
 VideoGenerateAspectRatio = Literal[
     "16:9",
     "4:3",
@@ -716,9 +742,12 @@ VideoGenerateAspectRatio = Literal[
     "7:4",
     "4:7",
     "adaptive",
+    "auto",
+    "9:21",
 ]
 Flux3VideoAspectRatio = Literal["21:9", "2:1", "16:9", "4:3", "1:1", "3:4", "9:16"]
-VideoEditAspectRatio = Literal[Aleph2AspectRatio, Flux3VideoAspectRatio]
+Flux31VideoAspectRatio = Literal["auto", Flux3VideoAspectRatio, "9:21"]
+VideoEditAspectRatio = Literal[Aleph2AspectRatio, Flux31VideoAspectRatio]
 VideoGenerateDuration = Annotated[int, Field(ge=1, le=45)]
 VideoEditDuration = Annotated[int, Field(ge=2, le=30)]
 PublicFigureThreshold = Literal["auto", "low"]
@@ -1094,6 +1123,12 @@ def validate_provider_video(value: str) -> str:
     return value
 
 
+def validate_audio_reference(value: str) -> str:
+    if value.startswith("data:video/"):
+        raise ValueError("Audio references must be HTTP(S) URLs or audio data URIs")
+    return validate_tts_media(value)
+
+
 class Wan30VideoGenRequest(_StrictVideoPayload):
     prompt: str = Field(min_length=1, max_length=20_000)
     model: Literal["wan3.0"] = "wan3.0"
@@ -1151,11 +1186,7 @@ class HappyWanVideoGenRequest(_StrictVideoPayload):
         validate_frame_inputs(self.image_last_url, None)
         validate_reference_inputs(self.reference_image_urls, self.reference_video_urls)
         for value in self.reference_audio_urls:
-            if value.startswith("data:video/"):
-                raise ValueError(
-                    "Audio references must be HTTP(S) URLs or audio data URIs"
-                )
-            validate_tts_media(value)
+            validate_audio_reference(value)
         return self
 
 
@@ -1195,6 +1226,7 @@ class VideoEditSourcePayload(_StrictVideoPayload):
             "wan2.7",
             "aleph2",
             "flux3",
+            "flux3.1",
             "kling-4",
         }:
             raise ValueError("Either video_url or video_from_task_id must be provided")
@@ -1223,6 +1255,58 @@ class Flux3VideoEditPayload(VideoEditSourcePayload):
     callback_url: str | None = None
 
 
+class _Flux31VideoSettings(_StrictVideoPayload):
+    model: Literal["flux3.1"]
+    prompt: str = Field(min_length=1, max_length=5000)
+    quality: Flux31Quality = "high"
+    resolution: Literal["720p", "1080p", "2k", "4k"] = "720p"
+    aspect_ratio: Flux31VideoAspectRatio = "16:9"
+    callback_url: HttpUrl | None = None
+    reference_image_urls: list[str] = Field(default_factory=list, max_length=8)
+    reference_video_urls: list[str] = Field(default_factory=list, max_length=8)
+    reference_audio_urls: list[str] = Field(default_factory=list, max_length=8)
+
+    @model_validator(mode="after")
+    def validate_references(self) -> "_Flux31VideoSettings":
+        validate_reference_inputs(self.reference_image_urls, self.reference_video_urls)
+        for value in self.reference_audio_urls:
+            validate_audio_reference(value)
+        return self
+
+    def reference_count(self) -> int:
+        return (
+            len(self.reference_image_urls)
+            + len(self.reference_video_urls)
+            + len(self.reference_audio_urls)
+        )
+
+
+class Flux31VideoGenRequest(_Flux31VideoSettings):
+    duration: int = Field(default=5, ge=5, le=20, strict=True)
+    image_url: str | None = None
+
+    @model_validator(mode="after")
+    def validate_media(self) -> "Flux31VideoGenRequest":
+        validate_frame_inputs(self.image_url, None)
+        if self.reference_count() > 8:
+            raise ValueError("FLUX 3.1 supports at most eight references in total")
+        if self.image_url and self.reference_count():
+            raise ValueError("The opening frame cannot be combined with references")
+        return self
+
+
+class Flux31VideoEditPayload(_Flux31VideoSettings, VideoEditSourcePayload):
+    duration: int = Field(ge=5, le=20, strict=True)
+
+    @model_validator(mode="after")
+    def validate_reference_count(self) -> "Flux31VideoEditPayload":
+        if self.reference_count() > 7:
+            raise ValueError(
+                "FLUX 3.1 supports at most seven additional references when editing"
+            )
+        return self
+
+
 VideoGenerateRequest = Annotated[
     MiniMaxH3VideoGenRequest
     | LTX23VideoGenRequest
@@ -1237,7 +1321,8 @@ VideoGenerateRequest = Annotated[
     | Wan27VideoGenRequest
     | Wan30VideoGenRequest
     | HappyWanVideoGenRequest
-    | Flux3VideoGenRequest,
+    | Flux3VideoGenRequest
+    | Flux31VideoGenRequest,
     Discriminator("model"),
     BeforeValidator(normalize_grok_model),
 ]
@@ -1452,9 +1537,24 @@ VideoEditRequest = Annotated[
     | Wan27VideoEditPayload
     | Aleph2VideoEditPayload
     | Flux3VideoEditPayload
+    | Flux31VideoEditPayload
     | OmniVideoEditPayload,
     Discriminator("model"),
 ]
+
+
+class VideoSoundtrackPayload(BaseModel):
+    model: Literal["mmaudio", "mirelo-sfx"] = "mmaudio"
+    video_url: str
+    prompt: str = Field(default="", max_length=2000)
+    seed: int = -1
+    callback_url: HttpUrl | None = None
+
+    @model_validator(mode="after")
+    def validate_seed(self) -> "VideoSoundtrackPayload":
+        if self.model == "mirelo-sfx" and not -1 <= self.seed <= 0xFFFFFFFF:
+            raise ValueError("mirelo-sfx seed must be -1 or between 0 and 4294967295")
+        return self
 
 
 class ImageUpscalePayload(BaseModel):

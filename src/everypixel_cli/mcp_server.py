@@ -40,6 +40,7 @@ from .errors import (
 )
 from .schemas import (
     ChatRequest,
+    Flux31Quality,
     TTSCreateModel,
     TTSDesignModel,
     TTSProvider,
@@ -185,7 +186,7 @@ class ImageGenerateInput(MCPToolInput):
     resolution: (
         Literal[ImageResolution, Seedream55Resolution, NanoBanana3Resolution] | None
     ) = None
-    quality: ImageQuality | None = None
+    quality: Literal[ImageQuality, Flux31Quality] | None = None
     complexity: Literal["low", "medium", "high"] | None = None
     output_format: Literal["png", "jpeg", "webp", "gif", "svg"] | None = None
     output_compression: int | None = Field(default=None, ge=0, le=100, strict=True)
@@ -204,7 +205,7 @@ class ImageEditInput(MCPToolInput):
     resolution: (
         Literal[ImageResolution, Seedream55Resolution, NanoBanana3Resolution] | None
     ) = None
-    quality: ImageQuality | None = None
+    quality: Literal[ImageQuality, Flux31Quality] | None = None
     complexity: Literal["low", "medium", "high"] | None = None
     output_format: Literal["png", "jpeg", "webp", "gif"] | None = None
     output_compression: int | None = Field(default=None, ge=0, le=100, strict=True)
@@ -248,6 +249,7 @@ class ImageColorsInput(MCPToolInput):
 class VideoGenerateInput(MCPToolInput):
     prompt: str | None = None
     model: VideoGenerateModel = "ltx23"
+    quality: Flux31Quality | None = None
     duration: VideoGenerateDuration | None = None
     resolution: VideoGenerateResolution | None = None
     aspect_ratio: VideoGenerateAspectRatio | None = None
@@ -265,7 +267,10 @@ class VideoGenerateInput(MCPToolInput):
 class VideoEditInput(MCPToolInput):
     prompt: str | None = None
     model: VideoEditModel = "seedance2"
+    quality: Flux31Quality | None = None
     images: list[str] | None = None
+    reference_videos: list[str] | None = None
+    reference_audios: list[str] | None = None
     video: str | None = None
     task_id: str | None = None
     audio: str | None = None
@@ -678,6 +683,7 @@ def create_mcp_server(
         return services_factory().execute_video_generate(
             prompt=arguments.prompt,
             model=arguments.model,
+            quality=arguments.quality,
             duration=arguments.duration,
             resolution=arguments.resolution,
             aspect_ratio=arguments.aspect_ratio,
@@ -703,7 +709,10 @@ def create_mcp_server(
         return services_factory().execute_video_edit(
             prompt=arguments.prompt,
             model=arguments.model,
+            quality=arguments.quality,
             images=arguments.images or [],
+            reference_videos=arguments.reference_videos,
+            reference_audios=arguments.reference_audios,
             video=arguments.video,
             task_id=arguments.task_id,
             audio=arguments.audio,
