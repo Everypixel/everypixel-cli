@@ -228,8 +228,8 @@ Seedream 5.5 accepts `1k`, `1.5k`, and `2k` (default) for generation and editing
 
 | Commands | Accepted `--model` IDs |
 | --- | --- |
-| `video generate`, `video edit` | `flux3`, `flux3.1`, `gemini-omni-1.1-flash`, `gemini-omni-1.2-flash`, `kling-3-omni`, `kling-4`, `seedance2`, `seedance2-mini`, `seedance2.5`, `wan2.7` |
-| `video generate` | `grok-imagine`, `grok-imagine-1.5`, `happywan`, `kling-3`, `kling-3-turbo`, `ltx23`, `minimax-h3`, `minimax-h3-turbo`, `wan3.0` |
+| `video generate`, `video edit` | `flux3`, `flux3.1`, `gemini-omni-1.2-flash`, `kling-3-omni`, `kling-4`, `seedance2`, `seedance2-mini`, `seedance2.5`, `wan2.7` |
+| `video generate` | `grok-imagine`, `grok-imagine-1.5`, `happywan`, `kling-3`, `kling-3-turbo`, `ltx23`, `minimax-h3`, `minimax-h3-turbo`, `pixverse-v7`, `wan3.0` |
 | `video edit` | `aleph2` |
 | `video upscale` | `seedvr2` (default), `topaz-prob-4`, `topaz-slp-2.5`, `topaz-ast-2` |
 | `video translate` | `heygen-speed` (default), `heygen-precision` |
@@ -239,8 +239,8 @@ Seedream 5.5 accepts `1k`, `1.5k`, and `2k` (default) for generation and editing
 
 | Frame options for `video generate` | Accepted `--model` IDs |
 | --- | --- |
-| `--image` and optional `--last-image` | `flux3`, `gemini-omni-1.1-flash`, `gemini-omni-1.2-flash`, `happywan`, `kling-4`, `ltx23`, `minimax-h3`, `minimax-h3-turbo`, `seedance2`, `seedance2-mini`, `seedance2.5`, `wan2.7`, `wan3.0` |
-| `--image` | `flux3.1`, `grok-imagine`, `grok-imagine-1.5` |
+| `--image` and optional `--last-image` | `flux3`, `gemini-omni-1.2-flash`, `happywan`, `kling-4`, `ltx23`, `minimax-h3`, `minimax-h3-turbo`, `seedance2`, `seedance2-mini`, `seedance2.5`, `wan2.7`, `wan3.0` |
+| `--image` | `flux3.1`, `grok-imagine`, `grok-imagine-1.5`, `pixverse-v7` |
 
 Animate a local image or continue a video:
 
@@ -278,6 +278,11 @@ Input options depend on the model:
 - Gemini Omni and Seedance generation accept frame images or `--reference-image`, separately.
   Seedance 2.5 derives the aspect ratio from the first frame.
 - Grok Imagine 1.5 (`grok-imagine-1.5`) requires `--image` and supports 1080p.
+- PixVerse V7 (`pixverse-v7`) supports 3–60 seconds at 480p, 720p, 1080p, or 2k.
+  Supply a prompt, an opening frame, or repeatable image, video, and audio
+  references. Image and video references require a prompt. An opening frame or
+  audio-only references can be used without one. Use `--aspect-ratio auto`
+  with visual references.
 - FLUX 3.1 accepts `--quality fast|high` and `--resolution 720p|1080p|2k|4k`.
   Generate from a prompt with an optional opening frame or up to eight
   references. For editing, specify `--duration` (5–20 seconds) and a source

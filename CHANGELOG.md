@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.11.0] - 2026-12-23
+
+- Add PixVerse V7 video generation from text, an opening frame, or multimodal references.
+
+## [0.10.1] - 2026-12-21
+
+- Remove Gemini Omni 1.1 from video generation and editing commands.
+
 ## [0.10.0] - 2026-12-16
 
 - Add FLUX 3.1 image and video generation and editing with Fast and High quality.

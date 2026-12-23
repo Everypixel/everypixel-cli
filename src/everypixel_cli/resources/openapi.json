@@ -4711,11 +4711,8 @@
             "title": "Callback Url"
           },
           "model": {
+            "const": "gemini-omni-1.2-flash",
             "default": "gemini-omni-1.2-flash",
-            "enum": [
-              "gemini-omni-1.1-flash",
-              "gemini-omni-1.2-flash"
-            ],
             "title": "Model",
             "type": "string"
           },
@@ -4793,11 +4790,8 @@
             "title": "Image Url"
           },
           "model": {
+            "const": "gemini-omni-1.2-flash",
             "default": "gemini-omni-1.2-flash",
-            "enum": [
-              "gemini-omni-1.1-flash",
-              "gemini-omni-1.2-flash"
-            ],
             "title": "Model",
             "type": "string"
           },
@@ -4823,6 +4817,127 @@
           "prompt"
         ],
         "title": "OmniVideoGenRequest",
+        "type": "object"
+      },
+      "PixVerseAspectRatio": {
+        "enum": [
+          "16:9",
+          "9:16",
+          "4:3",
+          "3:4",
+          "1:1",
+          "2:3",
+          "3:2",
+          "21:9",
+          "auto"
+        ],
+        "title": "PixVerseAspectRatio",
+        "type": "string"
+      },
+      "PixVerseResolution": {
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "2k"
+        ],
+        "title": "PixVerseResolution",
+        "type": "string"
+      },
+      "PixVerseVideoGenRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "aspect_ratio": {
+            "$ref": "#/components/schemas/PixVerseAspectRatio",
+            "default": "16:9"
+          },
+          "callback_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callback Url"
+          },
+          "duration": {
+            "default": 5,
+            "maximum": 60.0,
+            "minimum": 3.0,
+            "title": "Duration",
+            "type": "integer"
+          },
+          "generate_audio": {
+            "default": true,
+            "title": "Generate Audio",
+            "type": "boolean"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
+          "model": {
+            "const": "pixverse-v7",
+            "title": "Model",
+            "type": "string"
+          },
+          "prompt": {
+            "default": "",
+            "title": "Prompt",
+            "type": "string"
+          },
+          "reference_audio_urls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Reference Audio Urls",
+            "type": "array"
+          },
+          "reference_image_urls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Reference Image Urls",
+            "type": "array"
+          },
+          "reference_video_urls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Reference Video Urls",
+            "type": "array"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/PixVerseResolution",
+            "default": "720p"
+          },
+          "seed": {
+            "default": 0,
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model"
+        ],
+        "title": "PixVerseVideoGenRequest",
         "type": "object"
       },
       "ProviderContentAudioUrl": {
@@ -10003,7 +10118,7 @@
     },
     "/v1/video_edit": {
       "post": {
-        "description": "Send `model`, a `prompt` describing the change (optional for Aleph), and one source.\nUse `video_url` or `video_from_task_id` (the UUID of your completed video task).\nGemini Omni requires a task from the same model. All models accept `callback_url`.\n\n**References** guide the edit alongside the source. Wan 2.7, Kling 4 and FLUX 3.1 use\n`reference_image_urls`. Seedance accepts image, video and audio items in `content`.\nKling 3 Omni accepts image items in `content`. Supply the source video only once.\n\nSet `duration` in whole seconds. It defaults to 5 where a range is shown, except for FLUX.\nUse `aspect_ratio` with Seedance, Wan, Kling 3 Omni, FLUX 3.1 or FLUX 3 continuation.\n\n| Model | `duration` (s) | `resolution` | Additional options and limits |\n| --- | --- | --- | --- |\n| `wan2.7` | 2–10 | 720p, 1080p | `reference_image_urls` (up to 3), `seed` |\n| `aleph2` | Source (2–30) | Source up to 1080p | `keyframes`, `target_aspect_ratio`, `public_figure_threshold`, `seed` |\n| `flux3` | Source or 5–15 | Source or 720p, 1080p | See continuation rules below |\n| `flux3.1` | 5–20 required | 720p, 1080p, 2k, 4k | `quality` fast or high, up to 7 references |\n| `gemini-omni-1.2-flash` | Source | 720p, 1080p, 4k | `video_from_task_id` only |\n| `kling-3-omni` | 3–10 | 720p, 1080p | Up to 4 images in `content`, `generate_audio` must be false |\n| `kling-4` | 3–30 | 720p, 1080p, 4k | Up to 10 images in `reference_image_urls` |\n| `seedance2` | 4–15 | 480p, 720p, 1080p, 4k | Up to 9 images, 1 source video and 3 audio clips. `content`, `generate_audio`, `seed` |\n| `seedance2-mini` | 4–15 | 480p, 720p | Up to 9 images, 1 source video and 3 audio clips. `content`, `generate_audio`, `seed` |\n| `seedance2.5` | 4–30 | 480p, 720p, 1080p | Up to 30 images, 1 source video and 10 audio clips. `content`, `generate_audio`, `seed`, drafts |\n\n### Source and mode rules\n\n- **FLUX 3** edits the source when you omit `duration`, `resolution`, `aspect_ratio` and `generate_audio`.\n  To extend a 1–4 second clip, set `duration` to 5–15 seconds. The other three controls then become available.\n- **FLUX 3.1** accepts `reference_image_urls`, `reference_video_urls` and `reference_audio_urls` (7 total).\n- **Aleph 2** accepts up to 5 keyframes. Each needs `image_url` and either `seconds` or `at` (0–1).\n  If using `range`, include it on every keyframe and omit `target_aspect_ratio`.\n- **Kling 3 Omni and Seedance** can take a video inside `content` instead of a top-level source.\n  Kling requires one video. Seedance also accepts images alone, and 2.5 accepts audio alone.\n\n### Aspect ratios\n\n- **Seedance** accepts `16:9`, `9:16`, `1:1`, `4:3`, `3:4` and `21:9`.\n- **Wan 2.7** accepts the same ratios except `21:9`.\n- **FLUX 3** accepts all six Seedance ratios plus `2:1`. **FLUX 3.1** also accepts `9:21` and `auto`.\n- **Kling 3 Omni** accepts `16:9`, `9:16` and `1:1`.\n\n### Seedance 2.5 drafts\n\nSend `draft: true` with `480p` to preview. To finalize at `1080p`, send only `model` and\n`draft_from_task_id` with the draft task UUID. You may also include `callback_url` and `resolution`.\n\nSelect a model under **Request body → Examples**. Replace sample URLs and task IDs with your own values.",
+        "description": "Send `model`, a `prompt` describing the change (optional for Aleph), and one source.\nUse `video_url` or `video_from_task_id` (the UUID of your completed video task).\nGemini Omni requires a task from the same model. All models accept `callback_url`.\n\n**References** guide the edit alongside the source. Wan 2.7, Kling 4 and FLUX 3.1 use\n`reference_image_urls`. Seedance accepts image, video and audio items in `content`.\nKling 3 Omni accepts image items in `content`. Supply the source video only once.\n\nSet `duration` in whole seconds. It defaults to 5 where a range is shown, except for FLUX.\nUse `aspect_ratio` with Seedance, Wan, Kling 3 Omni, FLUX 3.1 or FLUX 3 continuation.\n\n| Model | `duration` (s) | `resolution` | Additional options and limits |\n| --- | --- | --- | --- |\n| `wan2.7` | 2–10 | 720p, 1080p | `reference_image_urls` (up to 3), `seed` |\n| `aleph2` | Source (2–30) | Source up to 1080p | `keyframes`, `target_aspect_ratio`, `public_figure_threshold`, `seed` |\n| `flux3` | Source or 5–15 | Source or 720p, 1080p | See continuation rules below |\n| `flux3.1` | 5–20 required | 720p, 1080p, 2k, 4k | `quality` fast or high, up to 7 references |\n| `gemini-omni-1.2-flash` | Source | 720p, 1080p, 4k | `video_from_task_id` only |\n| `kling-3-omni` | 3–10 | 720p, 1080p | Up to 4 images in `content`, `generate_audio` must be false |\n| `kling-4` | 3–30 | 720p, 1080p, 4k | Up to 10 images in `reference_image_urls` |\n| `seedance2` | 4–15 | 480p, 720p, 1080p, 4k | Up to 9 images, 1 source video and 3 audio clips. `content`, `generate_audio`, `seed` |\n| `seedance2-mini` | 4–15 | 480p, 720p | Up to 9 images, 1 source video and 3 audio clips. `content`, `generate_audio`, `seed` |\n| `seedance2.5` | 4–30 | 480p, 720p, 1080p | Up to 30 images, 1 source video and 10 audio clips. `content`, `generate_audio`, `seed`, drafts |\n\n### Source and mode rules\n\n- **FLUX 3** edits the source when you omit `duration`, `resolution`, `aspect_ratio` and `generate_audio`.\n  To extend a 1–4 second clip, set `duration` to 5–15 seconds. The other three controls then become available.\n- **FLUX 3.1** accepts `reference_image_urls`, `reference_video_urls` and `reference_audio_urls` (7 total).\n- **Aleph 2** accepts up to 5 keyframes. Each needs `image_url` and either `seconds` or `at` (0–1).\n  If using `range`, include it on every keyframe and omit `target_aspect_ratio`.\n- **Kling 3 Omni and Seedance** can take a video inside `content` instead of a top-level source.\n  Kling requires one video. Seedance also accepts images alone, and 2.5 accepts audio alone.\n\n### Aspect ratios\n\n- **Seedance** accepts `16:9`, `9:16`, `1:1`, `4:3`, `3:4` and `21:9`.\n- **PixVerse V7** accepts Seedance ratios plus `2:3`, `3:2` and, with visual references, `auto`.\n  A first frame sets the ratio. The prompt is optional for a first frame or audio alone.\n  Mention references as `@image1 `, `@video1 ` or `@audio1 `. Clips must be 3–30 s, up to 30 s per type.\n  Billing adds the combined reference video duration rounded up once to the output seconds.\n- **Wan 2.7** accepts the same ratios except `21:9`.\n- **FLUX 3** accepts all six Seedance ratios plus `2:1`. **FLUX 3.1** also accepts `9:21` and `auto`.\n- **Kling 3 Omni** accepts `16:9`, `9:16` and `1:1`.\n\n### Seedance 2.5 drafts\n\nSend `draft: true` with `480p` to preview. To finalize at `1080p`, send only `model` and\n`draft_from_task_id` with the draft task UUID. You may also include `callback_url` and `resolution`.\n\nSelect a model under **Request body → Examples**. Replace sample URLs and task IDs with your own values.",
         "operationId": "edit_video_v1_video_edit_post",
         "parameters": [
           {
@@ -10206,7 +10321,6 @@
                     "aleph2": "#/components/schemas/Aleph2VideoEditRequest",
                     "flux3": "#/components/schemas/Flux3VideoEditRequest",
                     "flux3.1": "#/components/schemas/Flux31VideoEditRequest",
-                    "gemini-omni-1.1-flash": "#/components/schemas/OmniVideoEditRequest",
                     "gemini-omni-1.2-flash": "#/components/schemas/OmniVideoEditRequest",
                     "kling-3-omni": "#/components/schemas/KlingV3OmniVideoEditRequest",
                     "kling-4": "#/components/schemas/KlingV4VideoEditRequest",
@@ -10287,7 +10401,7 @@
     },
     "/v1/video_generate": {
       "post": {
-        "description": "Send `model` and `prompt`. With `happywan`, media can replace the prompt.\nSet `duration` in whole seconds. It defaults to 5 seconds for most models and 8 for Gemini Omni.\nAll models accept `aspect_ratio` and an optional `callback_url`.\n\n**Frames** use `image_url` for the first frame and `image_last_url` for the last.\n**References** use arrays named `reference_image_urls`, `reference_video_urls` and\n`reference_audio_urls` where supported. Seedance uses `content` with role `reference_image`.\nChoose frames or references per request.\n\n| Model | `duration` (s) | `resolution` | Inputs and controls |\n| --- | --- | --- | --- |\n| `ltx23` | 1–10 required | 360p, 480p, 720p | Up to 2 frames, no references, `seed` |\n| `minimax-h3`, `minimax-h3-turbo` | 3–15 required | 768p | Frames or references (9 images, 3 videos, 3 audio), `seed` |\n| `flux3` | 5–20 | 720p, 1080p | Up to 2 frames, no references, `generate_audio` |\n| `flux3.1` | 5–20 | 720p, 1080p, 2k, 4k | First frame or 8 total image/video/audio references, `quality` fast or high |\n| `gemini-omni-1.2-flash` | 3–15 | 720p, 1080p, 4k | Frames (max 10 s with last frame) or 6 reference images |\n| `grok-imagine` | 1–15 required | 480p, 720p | Optional `image_url` |\n| `grok-imagine-1.5` | 1–15 required | 480p, 720p, 1080p | **Required** `image_url` |\n| `kling-3`, `kling-3-omni` | 3–15 | 720p, 1080p, 4k | Text only, `generate_audio` |\n| `kling-3-turbo` | 3–15 | 720p, 1080p | Text only, `generate_audio` must be false |\n| `kling-4` | 3–30 | 720p, 1080p, 4k | Up to 2 frames, no references |\n| `seedance2` | 4–15 | 480p, 720p, 1080p, 4k | Up to 9 images or 2 frames. `content`, `generate_audio`, `seed` |\n| `seedance2-mini` | 4–15 | 480p, 720p | Up to 9 images or 2 frames. `content`, `generate_audio`, `seed` |\n| `seedance2.5` | 4–30 | 480p, 720p, 1080p | Up to 30 images or 2 frames. `content`, `generate_audio`, `seed`, drafts |\n| `wan2.7` | 2–15 | 720p, 1080p | Frames or 5 total references (up to 3 videos, max 10 s with video), `seed` |\n| `wan3.0` | 2–30 | 480p, 720p, 1080p | Frames or references (10 images, 5 videos), `generate_audio`, `seed` |\n| `happywan` | 2–45 | 480p, 720p, 1080p | Frames or references (50 images, 10 videos, 10 audio), `generate_audio` |\n\n### Seedance images\n\nUse the `content` array. Send one `first_frame` and an optional `last_frame`, or use only\n`reference_image` items (up to 9 for Seedance 2 and Mini, 30 for 2.5).\n\n### Aspect ratios\n\n- **Seedance** accepts `16:9`, `9:16`, `1:1`, `4:3`, `3:4` and `21:9`.\n- **Wan 2.7** accepts the same ratios except `21:9`.\n- **FLUX 3** accepts all six Seedance ratios plus `2:1`. **FLUX 3.1** also accepts `9:21` and `auto`.\n- **Wan 3.0** adds `adaptive` to Wan 2.7. **HappyWan** also supports `21:9`.\n- **Gemini Omni** accepts `16:9` and `9:16`. **LTX, Grok and Kling** also accept `1:1`.\n  **Kling 4** additionally supports `21:9`.\n- **MiniMax** accepts `7:4`, `4:7` and `1:1`.\n\n### Seedance 2.5 drafts\n\nSend `draft: true` with `480p` to preview. To finalize at `1080p`, send only `model` and\n`draft_from_task_id` with the draft task UUID. You may also include `callback_url` and `resolution`.\n\nSelect a model under **Request body → Examples**. Replace sample URLs and task IDs with your own values.",
+        "description": "Send `model` and `prompt`. With `happywan`, media can replace the prompt.\nSet `duration` in whole seconds. It defaults to 5 seconds for most models and 8 for Gemini Omni.\nAll models accept `aspect_ratio` and an optional `callback_url`.\n\n**Frames** use `image_url` for the first frame and `image_last_url` for the last.\n**References** use arrays named `reference_image_urls`, `reference_video_urls` and\n`reference_audio_urls` where supported. Seedance uses `content` with role `reference_image`.\nChoose frames or references per request.\n\n| Model | `duration` (s) | `resolution` | Inputs and controls |\n| --- | --- | --- | --- |\n| `ltx23` | 1–10 required | 360p, 480p, 720p | Up to 2 frames, no references, `seed` |\n| `minimax-h3`, `minimax-h3-turbo` | 3–15 required | 768p | Frames or references (9 images, 3 videos, 3 audio), `seed` |\n| `flux3` | 5–20 | 720p, 1080p | Up to 2 frames, no references, `generate_audio` |\n| `flux3.1` | 5–20 | 720p, 1080p, 2k, 4k | First frame or 8 total image/video/audio references, `quality` fast or high |\n| `gemini-omni-1.2-flash` | 3–15 | 720p, 1080p, 4k | Frames (max 10 s with last frame) or 6 reference images |\n| `grok-imagine` | 1–15 required | 480p, 720p | Optional `image_url` |\n| `grok-imagine-1.5` | 1–15 required | 480p, 720p, 1080p | **Required** `image_url` |\n| `kling-3`, `kling-3-omni` | 3–15 | 720p, 1080p, 4k | Text only, `generate_audio` |\n| `kling-3-turbo` | 3–15 | 720p, 1080p | Text only, `generate_audio` must be false |\n| `kling-4` | 3–30 | 720p, 1080p, 4k | Up to 2 frames, no references |\n| `seedance2` | 4–15 | 480p, 720p, 1080p, 4k | Up to 9 images or 2 frames. `content`, `generate_audio`, `seed` |\n| `seedance2-mini` | 4–15 | 480p, 720p | Up to 9 images or 2 frames. `content`, `generate_audio`, `seed` |\n| `seedance2.5` | 4–30 | 480p, 720p, 1080p | Up to 30 images or 2 frames. `content`, `generate_audio`, `seed`, drafts |\n| `wan2.7` | 2–15 | 720p, 1080p | Frames or 5 total references (up to 3 videos, max 10 s with video), `seed` |\n| `wan3.0` | 2–30 | 480p, 720p, 1080p | Frames or references (10 images, 5 videos), `generate_audio`, `seed` |\n| `pixverse-v7` | 3–60 | 480p, 720p, 1080p, 2k | First frame or references (30 images, 5 videos, 5 audio), generate_audio, seed |\n| `happywan` | 2–45 | 480p, 720p, 1080p | Frames or references (50 images, 10 videos, 10 audio), `generate_audio` |\n\n### Seedance images\n\nUse the `content` array. Send one `first_frame` and an optional `last_frame`, or use only\n`reference_image` items (up to 9 for Seedance 2 and Mini, 30 for 2.5).\n\n### Aspect ratios\n\n- **Seedance** accepts `16:9`, `9:16`, `1:1`, `4:3`, `3:4` and `21:9`.\n- **PixVerse V7** accepts Seedance ratios plus `2:3`, `3:2` and, with visual references, `auto`.\n  A first frame sets the ratio. The prompt is optional for a first frame or audio alone.\n  Mention references as `@image1 `, `@video1 ` or `@audio1 `. Clips must be 3–30 s, up to 30 s per type.\n  Billing adds the combined reference video duration rounded up once to the output seconds.\n- **Wan 2.7** accepts the same ratios except `21:9`.\n- **FLUX 3** accepts all six Seedance ratios plus `2:1`. **FLUX 3.1** also accepts `9:21` and `auto`.\n- **Wan 3.0** adds `adaptive` to Wan 2.7. **HappyWan** also supports `21:9`.\n- **Gemini Omni** accepts `16:9` and `9:16`. **LTX, Grok and Kling** also accept `1:1`.\n  **Kling 4** additionally supports `21:9`.\n- **MiniMax** accepts `7:4`, `4:7` and `1:1`.\n\n### Seedance 2.5 drafts\n\nSend `draft: true` with `480p` to preview. To finalize at `1080p`, send only `model` and\n`draft_from_task_id` with the draft task UUID. You may also include `callback_url` and `resolution`.\n\nSelect a model under **Request body → Examples**. Replace sample URLs and task IDs with your own values.",
         "operationId": "generate_video_v1_video_generate_post",
         "parameters": [
           {
@@ -10452,6 +10566,23 @@
                     ]
                   }
                 },
+                "pixverse-v7": {
+                  "summary": "pixverse-v7",
+                  "value": {
+                    "duration": 5,
+                    "model": "pixverse-v7",
+                    "prompt": "A sailboat glides across the lake at sunset",
+                    "reference_audio_urls": [
+                      "https://example.com/waves.mp3"
+                    ],
+                    "reference_image_urls": [
+                      "https://example.com/photo.jpg"
+                    ],
+                    "reference_video_urls": [
+                      "https://example.com/clip.mp4"
+                    ]
+                  }
+                },
                 "seedance2": {
                   "summary": "seedance2",
                   "value": {
@@ -10537,7 +10668,6 @@
                   "mapping": {
                     "flux3": "#/components/schemas/Flux3VideoGenRequest",
                     "flux3.1": "#/components/schemas/Flux31VideoGenRequest",
-                    "gemini-omni-1.1-flash": "#/components/schemas/OmniVideoGenRequest",
                     "gemini-omni-1.2-flash": "#/components/schemas/OmniVideoGenRequest",
                     "grok-imagine": "#/components/schemas/GrokVideoGenRequest",
                     "grok-imagine-1.5": "#/components/schemas/Grok15VideoGenRequest",
@@ -10549,6 +10679,7 @@
                     "ltx23": "#/components/schemas/LTX23VideoGenRequest",
                     "minimax-h3": "#/components/schemas/MiniMaxH3VideoGenRequest",
                     "minimax-h3-turbo": "#/components/schemas/MiniMaxH3VideoGenRequest",
+                    "pixverse-v7": "#/components/schemas/PixVerseVideoGenRequest",
                     "seedance2": "#/components/schemas/Seedance2VideoGenRequest",
                     "seedance2-mini": "#/components/schemas/Seedance2VideoGenRequest",
                     "seedance2.5": "#/components/schemas/Seedance2VideoGenRequest",
@@ -10602,6 +10733,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/HappyWanVideoGenRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PixVerseVideoGenRequest"
                   }
                 ],
                 "title": "Data"

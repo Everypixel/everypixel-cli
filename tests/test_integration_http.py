@@ -521,6 +521,34 @@ def test_tts_preserves_text_and_rejects_qwen_over_limit(
         ["video", "generate", "x", "--model", "minimax-h3", "--duration", "2"],
         ["video", "generate", " ", "--model", "minimax-h3"],
         ["video", "generate", "x", "--model", "minimax-h3", "--no-generate-audio"],
+        ["video", "generate", "x", "--model", "pixverse-v7", "--duration", "61"],
+        [
+            "video",
+            "generate",
+            "--model",
+            "pixverse-v7",
+            "--reference-image",
+            "https://img.test/reference.png",
+        ],
+        [
+            "video",
+            "generate",
+            "x",
+            "--model",
+            "pixverse-v7",
+            "--last-image",
+            "https://img.test/last.png",
+        ],
+        [
+            "video",
+            "generate",
+            "--model",
+            "pixverse-v7",
+            "--reference-audio",
+            "https://cdn.test/reference.mp3",
+            "--aspect-ratio",
+            "auto",
+        ],
         [
             "video",
             "generate",
@@ -1964,6 +1992,65 @@ def test_happywan_generation_without_prompt(media, expected, monkeypatch):
         "generate_audio": False,
         **expected,
     }
+
+
+@respx.mock
+def test_pixverse_video_generate_with_references(monkeypatch):
+    route = mock_async_post("/v1/video_generate")
+    invoke_json(
+        [
+            "video",
+            "generate",
+            "animate",
+            "--model",
+            "pixverse-v7",
+            "--duration",
+            "60",
+            "--resolution",
+            "2k",
+            "--aspect-ratio",
+            "auto",
+            "--reference-image",
+            str(FIXTURES / "sample.png"),
+            "--reference-audio",
+            "https://cdn.test/reference.mp3",
+            "--no-generate-audio",
+        ],
+        monkeypatch,
+    )
+    body = request_json(route)
+    assert body["reference_image_urls"][0].startswith("data:image/png;base64,")
+    assert body == {
+        "model": "pixverse-v7",
+        "prompt": "animate",
+        "duration": 60,
+        "resolution": "2k",
+        "aspect_ratio": "auto",
+        "seed": 0,
+        "reference_image_urls": body["reference_image_urls"],
+        "reference_video_urls": [],
+        "reference_audio_urls": ["https://cdn.test/reference.mp3"],
+        "generate_audio": False,
+    }
+
+
+@pytest.mark.parametrize(
+    "option,field,url",
+    [
+        ("--image", "image_url", "https://img.test/first.png"),
+        ("--reference-audio", "reference_audio_urls", "https://cdn.test/reference.mp3"),
+    ],
+)
+@respx.mock
+def test_pixverse_allows_media_only(option, field, url, monkeypatch):
+    route = mock_async_post("/v1/video_generate")
+    invoke_json(
+        ["video", "generate", "--model", "pixverse-v7", option, url], monkeypatch
+    )
+    body = request_json(route)
+    assert body["prompt"] == ""
+    assert body[field] == (url if field == "image_url" else [url])
+    assert body["resolution"] == "720p"
 
 
 @respx.mock

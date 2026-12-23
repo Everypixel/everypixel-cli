@@ -44,7 +44,6 @@ def test_bundled_openapi_has_current_video_edit_contract():
         "kling-4",
         "wan2.7",
         "aleph2",
-        "gemini-omni-1.1-flash",
         "gemini-omni-1.2-flash",
         "flux3",
         "flux3.1",
@@ -70,7 +69,7 @@ def test_bundled_openapi_has_current_video_edit_contract():
         "wan2.7",
         "wan3.0",
         "happywan",
-        "gemini-omni-1.1-flash",
+        "pixverse-v7",
         "gemini-omni-1.2-flash",
     }
     assert schema["components"]["schemas"]["Seedance2VideoGenRequest"]["properties"][
@@ -78,7 +77,7 @@ def test_bundled_openapi_has_current_video_edit_contract():
     ]["enum"] == ["seedance2", "seedance2-mini", "seedance2.5"]
     for component in ("OmniVideoGenRequest", "OmniVideoEditRequest"):
         model = schema["components"]["schemas"][component]["properties"]["model"]
-        assert model["enum"] == ["gemini-omni-1.1-flash", "gemini-omni-1.2-flash"]
+        assert model["const"] == "gemini-omni-1.2-flash"
         assert model["default"] == "gemini-omni-1.2-flash"
     omni = schema["components"]["schemas"]["OmniVideoGenRequest"]["properties"]
     assert omni["duration"]["maximum"] == 15
@@ -112,6 +111,7 @@ def test_bundled_openapi_has_current_video_edit_contract():
         "minimax-h3-turbo": "MiniMaxH3VideoGenRequest",
         "wan3.0": "Wan30VideoGenRequest",
         "happywan": "HappyWanVideoGenRequest",
+        "pixverse-v7": "PixVerseVideoGenRequest",
         "flux3": "Flux3VideoGenRequest",
         "flux3.1": "Flux31VideoGenRequest",
         "gemini-omni-1.2-flash": "OmniVideoGenRequest",
@@ -174,6 +174,25 @@ def test_bundled_openapi_has_current_video_edit_contract():
         assert (
             happywan["properties"][f"reference_{media_type}_urls"]["maxItems"] == limit
         )
+    pixverse = components["PixVerseVideoGenRequest"]["properties"]
+    assert "image_last_url" not in pixverse
+    assert pixverse["duration"]["minimum"] == 3
+    assert pixverse["duration"]["maximum"] == 60
+    assert pixverse["seed"]["default"] == 0
+    for media_type, limit in (("image", 30), ("video", 5), ("audio", 5)):
+        assert pixverse[f"reference_{media_type}_urls"]["maxItems"] == limit
+    assert components["PixVerseResolution"]["enum"] == ["480p", "720p", "1080p", "2k"]
+    assert components["PixVerseAspectRatio"]["enum"] == [
+        "16:9",
+        "9:16",
+        "4:3",
+        "3:4",
+        "1:1",
+        "2:3",
+        "3:2",
+        "21:9",
+        "auto",
+    ]
 
 
 def test_bundled_openapi_has_current_image_enums_and_quality_ugc():

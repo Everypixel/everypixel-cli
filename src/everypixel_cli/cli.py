@@ -960,7 +960,9 @@ def video_generate(
     ctx: typer.Context,
     prompt: Annotated[
         Optional[str],
-        typer.Argument(help="Optional for draft finalization and HappyWan with media."),
+        typer.Argument(
+            help="Optional for draft finalization or supported media inputs."
+        ),
     ] = None,
     model: str = "ltx23",
     quality: Annotated[

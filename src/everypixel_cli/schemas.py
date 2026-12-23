@@ -703,7 +703,6 @@ VideoGenerateModel = Literal[
     "grok-imagine-1.5",
     "flux3",
     "flux3.1",
-    "gemini-omni-1.1-flash",
     "gemini-omni-1.2-flash",
     "seedance2",
     "seedance2-mini",
@@ -715,9 +714,9 @@ VideoGenerateModel = Literal[
     "wan2.7",
     "wan3.0",
     "happywan",
+    "pixverse-v7",
 ]
 VideoEditModel = Literal[
-    "gemini-omni-1.1-flash",
     "gemini-omni-1.2-flash",
     "seedance2",
     "seedance2-mini",
@@ -744,11 +743,13 @@ VideoGenerateAspectRatio = Literal[
     "adaptive",
     "auto",
     "9:21",
+    "2:3",
+    "3:2",
 ]
 Flux3VideoAspectRatio = Literal["21:9", "2:1", "16:9", "4:3", "1:1", "3:4", "9:16"]
 Flux31VideoAspectRatio = Literal["auto", Flux3VideoAspectRatio, "9:21"]
 VideoEditAspectRatio = Literal[Aleph2AspectRatio, Flux31VideoAspectRatio]
-VideoGenerateDuration = Annotated[int, Field(ge=1, le=45)]
+VideoGenerateDuration = Annotated[int, Field(ge=1, le=60)]
 VideoEditDuration = Annotated[int, Field(ge=2, le=30)]
 PublicFigureThreshold = Literal["auto", "low"]
 
@@ -844,9 +845,7 @@ class Grok15VideoGenRequest(_StrictVideoPayload):
 
 class OmniVideoGenRequest(_StrictVideoPayload):
     prompt: str = Field(min_length=1)
-    model: Literal["gemini-omni-1.1-flash", "gemini-omni-1.2-flash"] = (
-        "gemini-omni-1.2-flash"
-    )
+    model: Literal["gemini-omni-1.2-flash"] = "gemini-omni-1.2-flash"
     duration: int = Field(default=8, ge=3, le=15)
     resolution: OmniVideoResolution = "720p"
     aspect_ratio: OmniVideoAspectRatio = "16:9"
@@ -857,18 +856,8 @@ class OmniVideoGenRequest(_StrictVideoPayload):
 
     @model_validator(mode="after")
     def validate_frames(self) -> "OmniVideoGenRequest":
-        max_duration = (
-            10 if self.model == "gemini-omni-1.1-flash" or self.image_last_url else 15
-        )
-        max_references = 3 if self.model == "gemini-omni-1.1-flash" else 6
-        if self.duration > max_duration:
-            raise ValueError(
-                f"This Omni generation mode supports at most {max_duration} seconds"
-            )
-        if len(self.reference_image_urls) > max_references:
-            raise ValueError(
-                f"This Omni model supports at most {max_references} reference images"
-            )
+        if self.image_last_url and self.duration > 10:
+            raise ValueError("This Omni generation mode supports at most 10 seconds")
         for value in (self.image_url, self.image_last_url):
             if value is not None and not value.startswith(
                 ("http://", "https://", "data:image/")
@@ -1190,6 +1179,40 @@ class HappyWanVideoGenRequest(_StrictVideoPayload):
         return self
 
 
+class PixVerseVideoGenRequest(_StrictVideoPayload):
+    model: Literal["pixverse-v7"]
+    prompt: str = ""
+    duration: int = Field(default=5, strict=True, ge=3, le=60)
+    resolution: Literal["480p", "720p", "1080p", "2k"] = "720p"
+    aspect_ratio: Literal[
+        "16:9", "9:16", "4:3", "3:4", "1:1", "2:3", "3:2", "21:9", "auto"
+    ] = "16:9"
+    seed: int = Field(default=0, ge=0, le=2_147_483_647)
+    image_url: str | None = None
+    reference_image_urls: list[str] = Field(default_factory=list, max_length=30)
+    reference_video_urls: list[str] = Field(default_factory=list, max_length=5)
+    reference_audio_urls: list[str] = Field(default_factory=list, max_length=5)
+    generate_audio: bool = True
+    callback_url: HttpUrl | None = None
+
+    @model_validator(mode="after")
+    def validate_media(self) -> "PixVerseVideoGenRequest":
+        visual = self.reference_image_urls or self.reference_video_urls
+        if self.image_url and (visual or self.reference_audio_urls):
+            raise ValueError("PixVerse accepts a single first frame or references")
+        if not self.prompt.strip() and (
+            visual or not (self.image_url or self.reference_audio_urls)
+        ):
+            raise ValueError("A prompt is required for text or visual references")
+        if self.aspect_ratio == "auto" and not visual:
+            raise ValueError("auto requires reference images or videos")
+        validate_frame_inputs(self.image_url, None)
+        validate_reference_inputs(self.reference_image_urls, self.reference_video_urls)
+        for value in self.reference_audio_urls:
+            validate_audio_reference(value)
+        return self
+
+
 class Flux3VideoGenRequest(_StrictVideoPayload):
     prompt: str = Field(min_length=1, max_length=5000)
     model: Literal["flux3"] = "flux3"
@@ -1235,9 +1258,7 @@ class VideoEditSourcePayload(_StrictVideoPayload):
 
 class OmniVideoEditPayload(_StrictVideoPayload):
     prompt: str = Field(min_length=1)
-    model: Literal["gemini-omni-1.1-flash", "gemini-omni-1.2-flash"] = (
-        "gemini-omni-1.2-flash"
-    )
+    model: Literal["gemini-omni-1.2-flash"] = "gemini-omni-1.2-flash"
     video_from_task_id: UUID
     resolution: OmniVideoResolution = "720p"
     callback_url: HttpUrl | None = None
@@ -1321,6 +1342,7 @@ VideoGenerateRequest = Annotated[
     | Wan27VideoGenRequest
     | Wan30VideoGenRequest
     | HappyWanVideoGenRequest
+    | PixVerseVideoGenRequest
     | Flux3VideoGenRequest
     | Flux31VideoGenRequest,
     Discriminator("model"),

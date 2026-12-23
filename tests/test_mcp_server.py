@@ -137,7 +137,15 @@ def test_mcp_server_exposes_application_use_cases_with_generated_schemas() -> No
         "duration"
     ]["anyOf"][0]
     assert video_duration_schema["minimum"] == 1
-    assert video_duration_schema["maximum"] == 45
+    assert video_duration_schema["maximum"] == 60
+    assert (
+        "pixverse-v7"
+        in tools["video_generate"].input_schema["properties"]["model"]["enum"]
+    )
+    video_aspect_ratios = tools["video_generate"].input_schema["properties"][
+        "aspect_ratio"
+    ]["anyOf"][0]["enum"]
+    assert {"2:3", "3:2"} <= set(video_aspect_ratios)
     assert (
         "happywan"
         in tools["video_generate"].input_schema["properties"]["model"]["enum"]

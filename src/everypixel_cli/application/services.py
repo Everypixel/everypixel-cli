@@ -734,7 +734,6 @@ def _build_omni_video_edit_payload(inputs: _VideoEditInputs) -> dict[str, Any]:
 
 
 _VIDEO_EDIT_BUILDERS: dict[str, Callable[[_VideoEditInputs], dict[str, Any]]] = {
-    "gemini-omni-1.1-flash": _build_omni_video_edit_payload,
     "gemini-omni-1.2-flash": _build_omni_video_edit_payload,
     "seedance2": _build_seedance_video_edit_payload,
     "seedance2-mini": _build_seedance_video_edit_payload,
